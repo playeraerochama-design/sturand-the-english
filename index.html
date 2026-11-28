@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#2f5bea">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -84,6 +84,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
 .vdhide #vdText .w,.vdhide #vdLive .w{filter:blur(7px)}.vdhide .cue:hover .w,.vdhide #vdLive:hover .w{filter:none}#vdText.nopt .pt,#vdLive.nopt .pt{display:none}
 #ytBox iframe{width:100%;height:100%;border:0}
 .ln.now{background:var(--acc2);border-radius:8px}.ln .ts{cursor:pointer;color:var(--acc);font-size:.78rem;margin-right:6px;border:0;background:none;padding:0}#lpBox iframe{width:100%;height:100%;border:0}
+#chatTab{--mc:var(--acc)}#chatTab .msg.ai{border-left:4px solid var(--mc)}#send{background:var(--mc);color:#fff}#modeHead{border-left:6px solid var(--mc);margin:8px 0;padding:10px 12px}#modeGrid .chip.on{border-color:var(--mc);color:var(--mc);font-weight:600}
 </style>
 </head>
 <body>
@@ -119,29 +120,17 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
       <button class="btn ghost" id="chNew">🗑️ Nova conversa</button>
     </div>
     <div class="row" id="modeGrid"></div>
-    <p class="note" id="modeDesc"></p>
+    <div id="modeHead" class="card"></div>
+    <details style="margin-bottom:8px"><summary class="note" id="modeCfgT" style="cursor:pointer">⚙️ Ajustes</summary><div id="modeCfg" class="row" style="margin-top:8px;gap:14px"></div></details>
+    <div class="row hide" id="topics"></div>
     <div class="row" id="modeSug"></div>
-    <details style="margin-bottom:8px"><summary class="note" style="cursor:pointer">⚙️ Ajustes do professor</summary>
-      <div class="row" style="margin-top:8px"><label class="note">Explicações em</label><select id="tcLang"><option value="pt">Português</option><option value="mix">Inglês simples + português</option><option value="en">Só inglês (imersão)</option></select>
-      <label class="note">Correção</label><select id="tcCorr"><option value="graves">Só erros graves</option><option value="todos">Todos os erros</option><option value="nenhuma">Sem correção (fluência)</option></select>
-      <label class="note">Respostas</label><select id="tcLen"><option value="curta">Curtas</option><option value="med">Médias</option><option value="longa">Detalhadas</option></select>
-      <label class="note"><input type="checkbox" id="tcAuto" style="width:auto"> ler respostas em voz alta</label></div>
-    </details>
-    <div class="row" id="topics">
-      <span class="chip" data-p="Vamos praticar uma conversa de apresentação pessoal.">Apresentação</span>
-      <span class="chip" data-p="Simule uma entrevista de emprego em inglês comigo.">Entrevista</span>
-      <span class="chip" data-p="Simule que estou viajando e preciso fazer check-in em um hotel.">Viagem</span>
-      <span class="chip" data-p="Simule um restaurante: eu sou o cliente.">Restaurante</span>
-      <span class="chip" data-p="Vamos fazer uma reunião de trabalho em inglês.">Trabalho</span>
-      <span class="chip" data-p="Ensine os 10 phrasal verbs mais úteis do dia a dia.">Phrasal verbs</span>
-    </div>
     <div id="chat"></div>
     <div class="compose">
       <button class="btn ghost mic hide" id="mic" title="Falar em inglês">🎤</button>
       <textarea id="inp" placeholder="Escreva ou fale em inglês (ou peça ajuda em português)…"></textarea>
       <button class="btn" id="send">Enviar</button>
     </div>
-    <p class="note">Dica: responda em inglês mesmo errando. O professor corrige e explica em português. Use 🔊 para ouvir a pronúncia.</p>
+    <p class="note" id="modeTip"></p>
     <p class="note err" id="chatErr"></p><p class="note"><a href="#" id="chgKey">Trocar chave</a> · <a href="#" id="chgModel">Trocar modelo</a></p>
   </section>
 
@@ -166,7 +155,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <div id="lpBar" class="row hide"><button class="btn" id="lpPlay">▶</button><button class="btn ghost" id="lpPrev">⏮️</button><button class="btn ghost" id="lpNext">⏭️</button><button class="btn ghost" id="lpRep">🔁 Repetir linha</button>
     <select id="lpSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select>
     <select id="lpMode"><option value="normal">Tocar normalmente</option><option value="pause">Pausar ao fim de cada linha</option><option value="loop">Repetir a linha atual</option></select></div>
-    <p class="note" id="lyYtMsg">Cole o link de uma música do YouTube, clique em “Obter letra (IA)” e estude a letra tocando junto. Vale o mesmo aviso da aba Vídeo: a letra é gerada por IA e pode ter erros.</p>
+    <p class="note" id="lyYtMsg">Cole o link de uma música do YouTube e clique em “Carregar áudio” para ouvir. Cole ou digite a letra abaixo para estudar com palavras clicáveis. A geração de letra por IA é um recurso experimental, que você ativa em ⚙️ Configurações.</p>
     <div id="lyEdit">
       <textarea id="lyIn" rows="9" placeholder="Cole aqui a letra da música (ou qualquer texto em inglês)…"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="lyLoad">Carregar texto</button><span class="note">Depois clique em qualquer palavra para dissecá-la no contexto da frase.</span></div>
@@ -258,6 +247,8 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   <section id="cfgTab" class="card hide">
     <h3 style="margin:0 0 8px">Aplicativo</h3>
     <div class="row"><button class="btn" id="pwaInstall">📲 Instalar como aplicativo</button><span class="note" id="pwaMsg"></span></div>
+    <div class="row"><button class="btn ghost" id="termsOpen">📄 Termos de uso e privacidade</button></div>
+    <div class="row"><label class="note"><input type="checkbox" id="aiTrChk" style="width:auto"> Ativar a transcrição por IA de vídeos e músicas do YouTube (recurso experimental: use só com conteúdo que você tem direito de usar)</label></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <h3 style="margin:0 0 8px">Aparência</h3>
     <div class="row"><label class="note">Tema</label><select id="thMode"><option value="auto">Automático (segue o sistema)</option><option value="claro">Claro</option><option value="branco">Branco</option><option value="sepia">Sépia (leitura)</option><option value="escuro">Escuro</option><option value="oled">Preto (OLED)</option></select>
@@ -288,6 +279,35 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   <footer style="text-align:center;margin:20px 0 8px;color:var(--mut);font-size:.85rem">© 2026 Sturand The English · Desenvolvido por <b>Irlan Santiago</b></footer>
 </div>
 
+<div id="termsBox" class="hide" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px">
+ <div class="card" style="max-width:720px;width:100%;max-height:90vh;overflow:auto">
+  <h2 style="margin-top:0">Termos de uso e Política de privacidade</h2>
+  <div id="termsText" style="font-size:.92rem;line-height:1.55">
+   <h3>Termos de uso</h3>
+   <p><b>1. O que é.</b> O Sturand The English é um aplicativo de estudo de inglês criado por Irlan Santiago, com recursos de inteligência artificial (IA). É oferecido aos apoiadores ativos do projeto.</p>
+   <p><b>2. Quem pode usar.</b> Maiores de 18 anos. O acesso é pessoal e intransferível: não compartilhe seu e-mail de acesso nem cópias do aplicativo. O acesso pode ser removido se o apoio for cancelado ou se houver uso indevido.</p>
+   <p><b>3. Chave de IA.</b> Para usar a IA, você cria uma chave gratuita no Google AI Studio e a cola no aplicativo. Ela fica salva só no seu navegador. Você é responsável pela chave, pelos limites e pelos termos do Google. No plano gratuito do Google, os textos enviados podem ser lidos por revisores humanos e usados para melhorar produtos do Google. Não envie dados pessoais, sensíveis ou confidenciais.</p>
+   <p><b>4. Respostas da IA.</b> Podem conter erros e não substituem um professor nem um certificado. Confira informações importantes.</p>
+   <p><b>5. Conteúdo de terceiros.</b> Vídeos e músicas do YouTube tocam no player oficial do YouTube e seguem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos de Serviço do YouTube</a>. Textos, legendas e letras que você carregar ou gerar são de sua responsabilidade: use apenas conteúdo que você tem direito de usar, para estudo pessoal. O aplicativo não baixa nem armazena vídeos.</p>
+   <p><b>6. Disponibilidade.</b> O aplicativo é oferecido no estado em que está. Pode mudar, ter interrupções ou perder recursos. Faça backups periódicos.</p>
+   <p><b>7. Propriedade.</b> O aplicativo e seu código pertencem ao desenvolvedor. É proibido copiar, revender ou distribuir.</p>
+   <p><b>8. Cancelamento.</b> Ao encerrar o apoio, o acesso é removido. Os dados salvos no seu navegador continuam no seu aparelho; exporte um backup antes, se quiser guardá-los.</p>
+   <h3>Política de privacidade</h3>
+   <p><b>Onde ficam seus dados.</b> Conversas, flashcards, progresso, preferências e a chave de IA ficam salvos somente no navegador do seu aparelho. O desenvolvedor não tem acesso a eles e não mantém servidor que os armazene.</p>
+   <p><b>E-mail de acesso.</b> O e-mail que você informa serve para liberar o acesso e para o login por código de uso único, processado pela Cloudflare, e para o desenvolvedor conferir o seu apoio. Não é usado para outras finalidades nem compartilhado, e é apagado quando o apoio termina ou quando você pedir.</p>
+   <p><b>Dados enviados a terceiros.</b> Ao usar recursos de IA, o texto, os links e os trechos que você enviar vão ao Google (Gemini) com a sua chave, conforme os termos do Google. O aplicativo usa o player e os serviços de API do YouTube; ao usá-lo, você concorda com os Termos de Serviço do YouTube e com a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>. O YouTube pode coletar dados conforme essas políticas.</p>
+   <p><b>Pagamentos.</b> O pagamento é feito no Apoia.se. Este aplicativo não recebe nem guarda dados de pagamento.</p>
+   <p><b>Seus direitos (LGPD).</b> Você pode pedir acesso, correção ou exclusão do seu e-mail e dos dados que o desenvolvedor tenha sobre você, a qualquer momento.</p>
+   <p><b>Contato.</b> Pelas mensagens do Apoia.se ou pelo canal do YouTube de Irlan Santiago.</p>
+   <p class="note">Versão 1 · 28/11/2026</p>
+  </div>
+  <div id="termsAsk" style="margin-top:12px">
+   <label><input type="checkbox" id="termsChk" style="width:auto"> Li e concordo com os termos de uso e a política de privacidade, e declaro ter 18 anos ou mais.</label>
+   <div class="row" style="margin-top:8px"><button class="btn" id="termsOk" disabled>Continuar</button></div>
+  </div>
+  <div id="termsClose" class="row hide" style="margin-top:12px"><button class="btn" id="termsX">Fechar</button></div>
+ </div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -338,12 +358,6 @@ $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySel
 
 function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');
  if(role==='user')d.textContent=text;else fillAI(d,text);$('#chat').appendChild(d);$('#chat').scrollTop=1e9;return d}
-function fillAI(d,text){d.innerHTML=md(text);const en=text.split('\n---')[0].replace(/\*\*/g,'').trim();
- const t=document.createElement('div');t.className='tools';
- const b=document.createElement('button');b.textContent='🔊 Ouvir';b.onclick=()=>say(en);t.appendChild(b);
- const b2=document.createElement('button');b2.textContent='🐢 Devagar';b2.onclick=()=>say(en,.7);t.appendChild(b2);
- const b3=document.createElement('button');b3.textContent='⭐ Salvar';b3.onclick=()=>{const w=prompt('Palavra ou frase para salvar:');if(w)saveWord(w.trim(),'')};t.appendChild(b3);
- d.appendChild(t)}
 function say(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r||.95;speechSynthesis.speak(u)}catch(e){}}
 
 async function ask(userText){
@@ -354,7 +368,7 @@ async function ask(userText){
  msgs[0]={role:'user',content:'[INSTRUÇÕES]\n'+sys()+'\n[FIM]\n'+msgs[0].content};
  try{const r=await sample(msgs,{cache:false,onText:({text})=>{box.innerHTML=md(text);$('#chat').scrollTop=1e9}});
   history.push({role:'assistant',content:r.text});fillAI(box,r.text);autoRead(r.text);
-  chatLog.push({role:'user',text:userText},{role:'assistant',text:r.text});if(chatLog.length>200)chatLog=chatLog.slice(-200);store.set('chatlog',chatLog);
+  chatSave(userText,r.text);
   if(history.length>40)history.splice(0,2)}
  catch(e){box.remove();history.pop();const mm=document.querySelectorAll('.msg.me');if(mm.length)mm[mm.length-1].remove();$('#chatErr').textContent=(e&&e.message)||'Erro desconhecido.'}
  $('#send').disabled=false}
@@ -362,11 +376,6 @@ function send(){const v=$('#inp').value.trim();if(!v)return;$('#inp').value='';a
 $('#send').onclick=send;
 $('#inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 $('#topics').onclick=e=>{if(e.target.dataset.p)ask(e.target.dataset.p)};
-const GREET='Hi! I am your English coach at Sturand The English. Tell me: what is your name and why do you want to learn English?\n---\nOlá! Escolha o nível e o modo acima e responda em inglês, mesmo com erros. Eu corrijo e explico em português. 🎯';
-let chatLog=store.get('chatlog',[]);
-function restoreChat(){$('#chat').textContent='';if(!chatLog.length){history=[];addMsg('assistant',GREET);return}
- history=chatLog.map(x=>({role:x.role,content:x.text}));chatLog.forEach(x=>addMsg(x.role,x.text))}
-restoreChat();
 
 // voice input
 let rec=null,recOn=false;
@@ -663,7 +672,7 @@ $('#aFill').onclick=()=>fcEnrich(incompl());
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#xJson').onclick=()=>dl('flashcards.json',JSON.stringify(words,null,1),'application/json');
 $('#xTsv').onclick=()=>dl('flashcards.tsv',words.map(c=>[c.w,c.m,c.ex,c.tag].map(v=>String(v||'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'),'text/tab-separated-values');
-const BK=['tcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
+const BK=['chats','mcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
 $('#xBk').onclick=()=>{const o={backup:1};BK.forEach(k=>{o[k]=store.get(k,null)});dl('sturand-backup-'+today()+'.json',JSON.stringify(o),'application/json')};
 $('#xIn').onclick=()=>$('#xFile').click();
 $('#xFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const t=String(rd.result);let j=null;try{j=JSON.parse(t)}catch(x){}
@@ -907,39 +916,117 @@ FORMATO OBRIGATÓRIO: a primeira linha deve conter SOMENTE a frase em inglês (c
 Se o aluno enviar só uma palavra, explique a palavra com as mesmas seções, adaptando o que fizer sentido. Seja completo, mas sem enrolar.`}
 
 
-// ===== modos do professor =====
-const tcfg=()=>Object.assign({lang:'pt',corr:'todos',len:'med',auto:false},store.get('tcfg',{}));
-const OWN=(t)=>t;
+// ===== modos do professor: cada modo com chat, ajustes e interface proprios =====
+const sel=(k,l,o,d)=>({k,l,t:'s',o:o.map(x=>Array.isArray(x)?x:[x,x]),d:d!==undefined?d:(Array.isArray(o[0])?o[0][0]:o[0])});
+const chk=(k,l,d)=>({k,l,t:'c',d:!!d});
+const FLVL=sel('lvl','Nível neste modo',[['global','Usar o nível geral'],['A1 Iniciante','A1'],['A2 Básico','A2'],['B1 Intermediário','B1'],['B2 Intermediário superior','B2'],['C1 Avançado','C1']]);
+const FLANG=sel('lang','Explicações em',[['pt','Português'],['mix','Inglês simples + português'],['en','Só inglês (imersão)']]);
+const FCORR=sel('corr','Correção',[['todos','Todos os erros'],['graves','Só erros graves'],['nenhuma','Sem correção (fluência)']]);
+const FLEN=sel('len','Respostas',[['med','Médias'],['curta','Curtas'],['longa','Detalhadas']]);
+const FAUTO=chk('auto','Ler a resposta em voz alta',false);
+const STD='Regras: 1) Responda PRIMEIRO em inglês adequado ao nível (curto, natural, máx 4 frases). 2) Depois escreva uma linha com apenas --- e, abaixo, o apoio ao aluno: correções (❌ → ✅ com motivo breve), uma dica útil e, se houver, 1 a 2 palavras novas com tradução. 3) Se o aluno escrever em português, ajude e traduza, e peça que tente dizer em inglês. 4) Seja motivador, claro e prático. Use **negrito** só para destacar.';
+const FMT=f=>`Formato obrigatório: a primeira linha traz ${f}. Depois, uma linha contendo apenas --- e, em seguida, o restante da resposta.`;
+const SC={entrevista:'entrevista de emprego',hotel:'check-in em um hotel',restaurante:'restaurante (o aluno é o cliente)',aeroporto:'aeroporto e imigração',medico:'consulta médica',compras:'compras em uma loja',reuniao:'reunião de trabalho',taxi:'corrida de táxi ou Uber e direções',festa:'conhecendo pessoas em uma festa'};
+const DIRL={auto:'Automática',ptEn:'PT → EN',enPt:'EN → PT'};
 const MD={
- talk:{i:'💬',n:'Conversação',d:'Converse sobre qualquer assunto. Eu respondo, corrijo e faço uma pergunta para continuar.',h:'Escreva ou fale em inglês (ou peça ajuda em português)…',s:['Hi! How are you today?','Let me tell you about my weekend.'],say:1,p:'Conversação livre: mantenha uma conversa natural e faça UMA pergunta de volta para continuar.'},
- correct:{i:'✍️',n:'Correção',d:'Envie frases e eu corrijo cada erro, mostro a versão certa e explico o porquê.',h:'Envie uma frase ou um trecho para corrigir…',s:['Yesterday I go to the market and buy some fruits.'],say:1,p:'Correção detalhada: corrija cada erro do aluno, mostre a versão correta e explique o porquê.'},
- sentence:{i:'🔍',n:'Explicar frase',d:'Envie uma frase e receba tradução, estrutura, gramática, vocabulário, pronúncia, tom e exemplos.',h:'Envie a frase que você quer entender (em inglês)…',s:['I wish I had known that earlier.',"She's been working here since 2019."],say:1,f:'raw',p:()=>SENT_PROMPT()},
- role:{i:'🎭',n:'Role-play',d:'Pratique uma situação real. Eu interpreto o outro personagem e você responde.',h:'Diga a situação ou responda ao personagem…',s:['Simule uma entrevista de emprego comigo.','Simule uma consulta médica.','Simule um check-in no aeroporto.'],say:1,p:'Role-play: interprete o outro personagem da situação e peça ao aluno que responda. Saia do personagem só para corrigir.'},
- explain:{i:'📖',n:'Gramática',d:'Explico um ponto de gramática com regra, exemplos, erros comuns e um mini-exercício.',h:'Qual ponto de gramática você quer entender?',s:['Present perfect vs past simple','Quando usar a, an e the?','Como usar would e could?'],f:'own',p:'MODO GRAMÁTICA. O aluno diz um ponto de gramática. Primeira linha: o título do ponto em inglês. Depois uma linha só com --- e, em seguida, a explicação com as seções em **negrito**: **Regra** (simples), **Quando usar**, **3 exemplos** (inglês e tradução), **Erros comuns de brasileiros** e **Mini exercício** (2 questões curtas).'},
- pron:{i:'🗣️',n:'Pronúncia',d:'Envie uma palavra ou frase e veja como pronunciar, com os erros comuns de brasileiros.',h:'Envie a palavra ou frase que quer pronunciar…',s:['thought','comfortable','Diferença entre ship e sheep'],say:1,f:'own',p:'MODO PRONÚNCIA. O aluno envia uma palavra ou frase. Primeira linha: a palavra ou frase em inglês. Depois uma linha só com --- e, em seguida, com seções em **negrito**: **Pronúncia aproximada** (usando sons do português), **Sílaba tônica**, **Sons difíceis**, **Erros comuns de brasileiros**, **Dicas práticas** e **Palavras parecidas** para treinar (minimal pairs).'},
- translate:{i:'🌐',n:'Tradutor',d:'Traduzo do português para o inglês ou o contrário, com alternativas e nuances.',h:'Envie a frase para traduzir (português ou inglês)…',s:['Estou com saudades de casa.','What do you do for a living?'],say:1,f:'own',p:'MODO TRADUTOR. O aluno envia uma frase em português ou inglês. Primeira linha: a tradução para o outro idioma (a versão mais natural). Depois uma linha só com --- e, em seguida, seções em **negrito**: **Alternativas** (formal, informal e gíria, quando existirem), **Nuances** (diferenças de sentido e tom), **Cuidado** (falsos cognatos e erros comuns).'},
- vocab:{i:'📚',n:'Vocabulário',d:'Diga um tema e receba 10 palavras e expressões úteis, com pronúncia, tradução e exemplos.',h:'Diga um tema (ex.: viagem, trabalho, restaurante)…',s:['viagem','trabalho','restaurante','tecnologia'],f:'own',p:'MODO VOCABULÁRIO. O aluno envia um tema. Primeira linha: "Vocabulário: <tema>". Depois uma linha só com --- e uma lista numerada de 10 itens do nível do aluno, misturando palavras, collocations e 2 phrasal verbs. Cada item: **palavra** — pronúncia aproximada — tradução — um exemplo em inglês com a tradução. No fim, peça que o aluno escreva uma frase usando 2 dessas palavras.'},
- quizme:{i:'🧠',n:'Teste-me',d:'Faço perguntas, uma por vez, corrijo e conto a sua pontuação. A dificuldade se ajusta.',h:'Responda à pergunta (ou escreva "começar")…',s:['Começar o teste','Testar meus phrasal verbs','Testar meu vocabulário de viagem'],say:1,f:'own',p:'MODO TESTE. Aplique um teste interativo, UMA pergunta por vez, variando entre gramática, vocabulário, tradução, completar frase e compreensão. Primeira linha, em inglês: se houver resposta anterior, um feedback de uma frase; depois a PRÓXIMA pergunta. Depois uma linha só com --- e, em português: ✅ ou ❌ da resposta anterior com a explicação, e a pontuação acumulada (acertos/total). Se o aluno disser só "começar" ou indicar um tema, faça a primeira pergunta. Aumente a dificuldade se ele acertar várias seguidas e simplifique se errar.'},
- write:{i:'📝',n:'Redação',d:'Envie um e-mail ou parágrafo: recebo nota, versão corrigida, versão mais natural e o que treinar.',h:'Cole aqui o texto que você escreveu em inglês…',s:['Quero treinar um e-mail de trabalho.'],f:'own',p:'MODO REDAÇÃO. O aluno envia um texto em inglês (e-mail, parágrafo ou redação). Primeira linha: apenas a nota e o nível estimado, no formato "Score: 7/10 · B1". Depois uma linha só com --- e, em seguida, seções em **negrito**: **Texto corrigido** (versão completa), **Versão mais natural** (como um nativo escreveria), **Erros principais** (❌ → ✅ com explicação breve), **Pontos fortes** e **O que treinar**. Se o aluno só disser o que quer escrever, ajude a começar com um modelo curto.'},
- idioms:{i:'🎯',n:'Expressões e gírias',d:'Envie uma expressão, idiom ou gíria e veja significado, tom, exemplos e equivalente em português.',h:'Envie a expressão ou gíria (ex.: break the ice)…',s:['break the ice','piece of cake',"I'm beat"],say:1,f:'own',p:'MODO EXPRESSÕES E GÍRIAS. O aluno envia uma expressão, idiom, gíria ou descreve uma situação. Primeira linha: a expressão em inglês. Depois uma linha só com --- e, em seguida, seções em **negrito**: **Significado**, **Tradução natural**, **Origem** (se souber), **Tom e uso** (formal, informal, gíria; EUA ou Reino Unido), **3 exemplos** com tradução, **Equivalente em português** e **Cuidado**.'},
- debate:{i:'⚖️',n:'Debate',d:'Discuto um tema com você, defendendo uma posição e pedindo argumentos para você falar mais.',h:'Diga o tema ou responda ao meu argumento…',s:['Should we work from home?','Is social media good or bad?'],say:1,p:'Debate: proponha ou aceite um tema, assuma uma posição e defenda-a com educação em 3 a 4 frases, terminando com uma pergunta provocativa. Peça argumentos ao aluno. No apoio em português, traga 2 expressões úteis para argumentar.'}
+ talk:{i:'💬',n:'Conversação',col:'#2f5bea',say:1,btn:'Enviar',h:'Escreva ou fale em inglês…',d:'Converse sobre qualquer assunto. Eu respondo, corrijo e faço uma pergunta para continuar.',tip:'Responda em inglês mesmo errando: eu corrijo e explico em português.',
+  hi:'Hi! I am your English coach at Sturand The English. What is your name, and what would you like to talk about today?\n---\nModo Conversação: responda em inglês, mesmo com erros. Eu corrijo e explico em português. 🎯',s:['Hi! How are you today?','Let me tell you about my weekend.'],
+  f:[sel('topic','Assunto',[['livre','Livre (você escolhe)'],'Dia a dia','Viagens','Trabalho e carreira','Hobbies','Filmes e séries','Tecnologia']),sel('style','Estilo',[['amigável','Amigável'],['casual, com gírias','Casual, com gírias'],['formal','Formal']]),FLANG,FCORR,FLEN,FAUTO,FLVL],
+  p:c=>`Modo CONVERSAÇÃO. Assunto: ${c.topic==='livre'?'livre; o aluno escolhe':c.topic}. Estilo do professor: ${c.style}. Mantenha uma conversa natural e faça UMA pergunta de volta para continuar. ${STD}`},
+ correct:{i:'✍️',n:'Correção',col:'#d9480f',say:1,btn:'Corrigir',h:'Envie uma frase ou um trecho para corrigir…',d:'Envie frases e eu corrijo cada erro, mostro a versão certa e explico o porquê.',tip:'Pode enviar várias frases de uma vez.',
+  hi:'Send me a sentence or a short text and I will correct it.\n---\nModo Correção: envie uma frase ou um trecho em inglês. Eu mostro o texto corrigido e explico cada erro. ✍️',s:['Yesterday I go to the market and buy some fruits.'],
+  f:[sel('depth','Profundidade',[['so','Só corrigir'],['expl','Corrigir e explicar cada erro'],['nat','Corrigir, explicar e dar versão mais natural']],'expl'),sel('focus','Foco',[['tudo','Tudo'],['gramática','Gramática'],['vocabulário','Vocabulário'],['ortografia e pontuação','Ortografia e pontuação']]),FLANG,FLVL],
+  p:c=>`Modo CORREÇÃO. O aluno envia frases ou um trecho em inglês. ${FMT('o texto corrigido')} Na parte em português: ${({so:'apenas a lista dos erros (❌ → ✅), sem explicar.',expl:'cada erro (❌ → ✅) com uma explicação curta do porquê.',nat:'cada erro (❌ → ✅) com explicação curta e, ao final, uma versão mais natural, como um nativo diria.'})[c.depth]} Foco da correção: ${c.focus}. Se não houver erros, diga isso e elogie.`},
+ sentence:{i:'🔍',n:'Explicar frase',col:'#7c3aed',say:1,btn:'Explicar',h:'Envie a frase que você quer entender (em inglês)…',d:'Envie uma frase e receba tradução, estrutura, gramática, vocabulário, pronúncia, tom e exemplos.',tip:'Funciona também com uma palavra solta.',
+  hi:'Send me any English sentence and I will explain it in detail.\n---\nModo Explicar frase: envie uma frase em inglês e eu explico tudo: tradução, estrutura, gramática, vocabulário e mais. 🔍',s:['I wish I had known that earlier.',"She's been working here since 2019."],
+  f:[sel('depth','Profundidade',[['short','Resumida'],['med','Padrão'],['full','Completa (10 seções)']],'med'),chk('pron','Incluir pronúncia',true),chk('ex','Incluir variações e exemplos',true),chk('exer','Incluir mini exercício',false),FLANG,FLVL],
+  p:c=>{const S=['**Tradução:** uma versão natural e uma mais literal (se a frase tinha erro, mostre ❌ → ✅ e o motivo).','**Estrutura:** blocos (sujeito, verbo, complementos) e a classe de cada palavra.'];
+   if(c.depth!=='short')S.push('**Gramática:** tempo verbal, regras e por que foram usados.');S.push('**Vocabulário e expressões:** significado no contexto, outros sentidos, phrasal verbs, idioms, gírias e contrações.');
+   if(c.pron||c.depth==='full')S.push('**Pronúncia:** palavras difíceis para brasileiros, sílaba tônica, ligações e reduções.');if(c.depth!=='short')S.push('**Tom e contexto:** formal ou informal e quando usar.');
+   if(c.ex||c.depth==='full')S.push('**Outras formas de dizer** (3 variações com tradução) e **3 exemplos novos** com a mesma estrutura.');if(c.depth==='full')S.push('**Erros comuns de brasileiros** nessa estrutura.');if(c.exer||c.depth==='full')S.push('**Mini exercício:** uma pergunta curta para o aluno responder.');
+   return `Modo EXPLICAR FRASE. O aluno envia uma frase (se vier em português, entregue a melhor versão em inglês e explique essa). ${FMT('SOMENTE a frase em inglês (corrigida, se tiver erro)')} A explicação deve ter, numeradas e com o título em **negrito**: ${S.map((x,i)=>(i+1)+'. '+x).join(' ')} Se o aluno enviar só uma palavra, adapte as seções.`}},
+ role:{i:'🎭',n:'Role-play',col:'#d6336c',say:1,btn:'Responder',h:'Responda ao personagem em inglês…',d:'Pratique uma situação real. Eu interpreto o outro personagem e você responde.',tip:'Escolha a cena nos ajustes e clique em “Iniciar cena”. Diga “fim” para receber a avaliação.',
+  hi:'Hello! Pick a scene in the settings and press “Start scene” when you are ready.\n---\nModo Role-play: escolha a cena em ⚙️ Ajustes e clique em ▶ Iniciar cena. Quando quiser a avaliação, clique em 🏁 Terminar e avaliar. 🎭',s:[],
+  f:[sel('scene','Cena',[['entrevista','Entrevista de emprego'],['hotel','Check-in em hotel'],['restaurante','Restaurante'],['aeroporto','Aeroporto e imigração'],['medico','Consulta médica'],['compras','Compras em loja'],['reuniao','Reunião de trabalho'],['taxi','Táxi e direções'],['festa','Festa (conhecer pessoas)'],['custom','Personalizada']]),{k:'cust',l:'Cena personalizada',t:'t',ph:'ex.: negociar o aluguel de um apartamento',d:''},sel('persona','Personagem',[['simpático e paciente','Simpático e paciente'],['neutro','Neutro'],['exigente e direto','Exigente e direto']]),sel('fix','Correções',[['fim','Só no final da cena'],['durante','Durante a cena']]),sel('first','Quem começa',[['prof','O personagem'],['aluno','Eu']]),FLANG,FAUTO,FLVL],
+  scene:c=>c.scene==='custom'?(c.cust||'uma situação do dia a dia'):SC[c.scene],
+  p:c=>`Modo ROLE-PLAY. Cena: ${MD.role.scene(c)}. Você interpreta o outro personagem da cena (${c.persona}). ${c.first==='prof'?'Comece com a primeira fala do personagem.':'Espere o aluno começar.'} Use falas curtas e naturais do nível do aluno, que convidem o aluno a responder. ${c.fix==='fim'?'NÃO interrompa a cena para corrigir: guarde as correções e entregue só quando o aluno disser "fim" ou pedir para terminar, com um resumo (erros, expressões úteis e uma nota de 0 a 10).':'Depois da fala do personagem, escreva uma linha só com --- e, em português, correções rápidas das falas do aluno.'} A fala do personagem é sempre em inglês.`,
+  q:c=>[{l:'▶ Iniciar cena',p:`Vamos começar a cena: ${MD.role.scene(c)}.`+(c.first==='prof'?' Faça a primeira fala do personagem.':' Eu começo.')},{l:'🏁 Terminar e avaliar',p:'Fim da cena. Me dê o feedback completo: erros, expressões úteis e uma nota.'}]},
+ explain:{i:'📖',n:'Gramática',col:'#0b7285',say:0,btn:'Explicar',h:'Qual ponto de gramática você quer entender?',d:'Explico um ponto de gramática com regra, exemplos, erros comuns e exercícios.',tip:'Pode perguntar em português.',
+  hi:'Grammar mode: tell me what you want to understand.\n---\nModo Gramática: diga o ponto que você quer entender, como “present perfect” ou “quando usar the”. 📖',s:['Present perfect vs past simple','Quando usar a, an e the?','Como usar would e could?'],
+  f:[sel('depth','Explicação',[['simples','Simples e direta'],['detalhada','Detalhada']]),sel('exer','Exercícios no final',[['0','Nenhum'],['2','2 questões'],['5','5 questões']],'2'),chk('pt','Comparar com o português',true),FLANG,FLVL],
+  p:c=>`Modo GRAMÁTICA. O aluno diz um ponto de gramática. ${FMT('o título do ponto em inglês')} Depois, em **negrito** como títulos: **Regra** (${c.depth==='simples'?'simples e curta':'completa, com exceções'}), **Quando usar**, **3 exemplos** (inglês e tradução)${c.pt?', **Comparação com o português**':''}, **Erros comuns de brasileiros**${c.exer!=='0'?` e **Exercícios** (${c.exer} questões curtas, sem as respostas)`:''}.`},
+ pron:{i:'🗣️',n:'Pronúncia',col:'#c92a2a',say:1,btn:'Enviar',h:'Envie a palavra ou frase que quer pronunciar…',d:'Envie uma palavra ou frase e veja como pronunciar. Depois pratique falando e receba uma avaliação.',tip:'Depois de receber a explicação, clique em “Praticar falando”.',
+  hi:'Send me a word or a phrase and I will show you how to say it.\n---\nModo Pronúncia: envie uma palavra ou frase. Depois use 🎤 Praticar falando para eu avaliar a sua fala. 🗣️',s:['thought','comfortable','Diferença entre ship e sheep'],
+  f:[sel('accent','Sotaque',[['americano','Americano'],['britânico','Britânico']]),chk('ipa','Mostrar símbolos IPA',false),chk('pairs','Incluir pares de palavras parecidas',true),FLVL],
+  p:c=>`Modo PRONÚNCIA (sotaque ${c.accent}). O aluno envia uma palavra ou frase, ou o resultado de uma tentativa falada (nesse caso, avalie a tentativa e diga o que melhorar). ${FMT('a palavra ou frase em inglês')} Depois, em português e com seções em **negrito**: **Pronúncia aproximada** (com sons do português)${c.ipa?', **IPA**':''}, **Sílaba tônica**, **Sons difíceis**, **Erros comuns de brasileiros**, **Dicas práticas**${c.pairs?' e **Palavras parecidas** para treinar (minimal pairs)':''}.`,
+  q:()=>[{l:'🎤 Praticar falando',act:'speak'}]},
+ translate:{i:'🌐',n:'Tradutor',col:'#1c7ed6',say:1,btn:'Traduzir',h:'Envie a frase para traduzir…',d:'Traduzo nos dois sentidos, com alternativas e nuances.',tip:'Use o botão de direção para fixar PT→EN ou EN→PT.',
+  hi:'Send me a sentence to translate, in either language.\n---\nModo Tradutor: envie uma frase em português ou inglês. Eu traduzo e mostro alternativas e nuances. 🌐',s:['Estou com saudades de casa.','What do you do for a living?'],
+  f:[sel('dir','Direção',[['auto','Automática'],['ptEn','Português → Inglês'],['enPt','Inglês → Português']]),sel('reg','Registro',[['neutro','Neutro'],['formal','Formal'],['informal','Informal'],['gíria','Gíria']]),chk('alts',' Mostrar alternativas e nuances',true),FLANG],
+  p:c=>`Modo TRADUTOR. Direção: ${({auto:'detecte o idioma e traduza para o outro',ptEn:'sempre do português para o inglês',enPt:'sempre do inglês para o português'})[c.dir]}. Registro preferido: ${c.reg}. ${FMT('a tradução (a versão mais natural)')} ${c.alts?'Depois, em **negrito**: **Alternativas** (formal, informal e gíria, quando existirem), **Nuances** (diferenças de sentido e tom) e **Cuidado** (falsos cognatos e erros comuns).':'Depois escreva só uma observação curta, se necessário.'}`,
+  q:c=>[{l:'↔️ Direção: '+DIRL[c.dir],act:'swap'}]},
+ vocab:{i:'📚',n:'Vocabulário',col:'#2b8a3e',say:0,act:['vocab'],btn:'Gerar lista',h:'Diga um tema (ex.: viagem, trabalho, restaurante)…',d:'Diga um tema e receba uma lista de palavras e expressões úteis, com pronúncia, tradução e exemplos.',tip:'Depois use “Salvar no flashcards” na lista.',
+  hi:'Tell me a topic and I will build a vocabulary list.\n---\nModo Vocabulário: diga um tema. Eu monto a lista e você salva tudo nos flashcards com um clique. 📚',s:['viagem','trabalho','restaurante','tecnologia'],
+  f:[sel('count','Quantidade',[['5','5 itens'],['10','10 itens'],['15','15 itens']],'10'),sel('kind','Tipo',[['mix','Mistura'],['palavras','Só palavras'],['phrasal verbs','Phrasal verbs'],['expressões e idioms','Expressões e idioms'],['collocations','Collocations']]),FLANG,FLVL],
+  p:c=>`Modo VOCABULÁRIO. O aluno envia um tema. ${FMT('"Vocabulário: <tema>"')} Depois uma lista numerada de ${c.count} itens (${c.kind==='mix'?'misturando palavras, collocations e 2 phrasal verbs':c.kind}) do nível do aluno. Cada item no formato exato: **palavra** — pronúncia aproximada — tradução — exemplo em inglês com a tradução. No fim, peça ao aluno uma frase usando 2 itens.`},
+ quizme:{i:'🧠',n:'Teste-me',col:'#e8590c',say:1,btn:'Responder',h:'Responda à pergunta (ou escreva “começar”)…',d:'Faço perguntas, uma por vez, corrijo e conto a sua pontuação. A dificuldade se ajusta.',tip:'Responda uma pergunta por vez.',
+  hi:'Ready for a quick test? Type “start”.\n---\nModo Teste-me: eu faço uma pergunta por vez e conto a sua pontuação. Escreva “começar” ou use os botões abaixo. 🧠',s:['Começar o teste'],
+  f:[sel('qtype','Tipo de pergunta',[['misto','Misto'],['gramática','Gramática'],['vocabulário','Vocabulário'],['phrasal verbs','Phrasal verbs'],['tradução','Tradução'],['compreensão','Compreensão de frases']]),sel('diff','Dificuldade',[['adaptativa','Adaptativa'],['fácil','Fácil'],['difícil','Difícil']]),sel('rounds','Tamanho da rodada',[['0','Sem fim'],['5','5 perguntas'],['10','10 perguntas']]),chk('hints','Permitir dicas',true),FLANG,FLVL],
+  p:c=>`Modo TESTE. Aplique um teste interativo, UMA pergunta por vez. Tipo: ${c.qtype}. Dificuldade: ${c.diff==='adaptativa'?'adaptativa (suba se ele acertar várias seguidas, simplifique se errar)':c.diff}. ${c.rounds==='0'?'Sem limite de perguntas.':'Cada rodada tem '+c.rounds+' perguntas; ao final, mostre o resultado e ofereça outra rodada.'} ${FMT('o feedback curto da resposta anterior (se houver) e a PRÓXIMA pergunta, em inglês')} Na parte em português: ✅ ou ❌ da resposta anterior com a explicação e a pontuação acumulada (acertos/total). Se o aluno disser só "começar", faça a primeira pergunta.${c.hints?'':' Não dê dicas, mesmo se pedirem.'}`,
+  q:c=>[...(c.hints?[{l:'💡 Dica',p:'Me dê uma dica para a pergunta atual, sem revelar a resposta.'}]:[]),{l:'⏭️ Pular',p:'Pular esta pergunta e mostrar a resposta certa com uma explicação curta.'},{l:'📊 Pontuação',p:'Qual é a minha pontuação até agora?'},{l:'🔁 Nova rodada',p:'Começar uma nova rodada do teste, zerando a pontuação.'}]},
+ write:{i:'📝',n:'Redação',col:'#4263eb',say:0,act:['copy'],wide:1,btn:'Corrigir texto',h:'Cole aqui o texto que você escreveu em inglês…',d:'Envie um e-mail, parágrafo ou redação e receba nota, texto corrigido, versão mais natural e o que treinar.',tip:'Ctrl+Enter envia. Escreva quantos parágrafos quiser.',
+  hi:'Paste your text and I will review it.\n---\nModo Redação: cole um texto em inglês (e-mail, parágrafo ou redação). Eu dou nota, corrijo e mostro como melhorar. Use Ctrl+Enter para enviar. 📝',s:['Quero treinar um e-mail de trabalho.'],
+  f:[sel('kind','Tipo de texto',[['e-mail de trabalho','E-mail de trabalho'],['parágrafo','Parágrafo'],['redação','Redação'],['mensagem informal','Mensagem informal'],['carta formal','Carta formal'],['apresentação pessoal ou currículo','Apresentação / currículo']]),sel('tone','Tom desejado',[['neutro','Neutro'],['formal','Formal'],['informal','Informal']]),sel('depth','Feedback',[['full','Completo'],['quick','Rápido']]),FLANG,FLVL],
+  p:c=>`Modo REDAÇÃO. O aluno envia um texto em inglês (${c.kind}). Tom desejado: ${c.tone}. ${FMT('apenas a nota e o nível estimado, no formato "Score: 7/10 · B1"')} Na parte em português, com seções em **negrito**: **Texto corrigido** (versão completa), ${c.depth==='full'?'**Versão mais natural** (como um nativo escreveria), **Erros principais** (❌ → ✅ com explicação breve), **Pontos fortes**, **Adequação ao tom e ao tipo de texto** e **O que treinar**.':'**Erros principais** (❌ → ✅ com explicação breve) e **uma dica**.'} Se o aluno só disser o que quer escrever, ajude a começar com um modelo curto.`},
+ idioms:{i:'🎯',n:'Expressões e gírias',col:'#e67700',say:1,btn:'Explicar',h:'Envie a expressão ou gíria (ex.: break the ice)…',d:'Envie uma expressão, idiom ou gíria e veja significado, tom, exemplos e equivalente em português.',tip:'Pode também descrever uma situação e pedir a expressão certa.',
+  hi:'Send me an expression or slang and I will explain it.\n---\nModo Expressões e gírias: envie um idiom, uma gíria ou descreva uma situação. 🎯',s:['break the ice','piece of cake',"I'm beat"],
+  f:[sel('cat','Foco',[['todos os tipos','Todos os tipos'],['idioms','Idioms'],['gírias','Gírias'],['phrasal verbs','Phrasal verbs']]),sel('region','Variante',[['americano e britânico','Americano e britânico'],['americano','Americano'],['britânico','Britânico']]),FLANG,FAUTO,FLVL],
+  p:c=>`Modo EXPRESSÕES E GÍRIAS (foco: ${c.cat}; variante: ${c.region}). O aluno envia uma expressão ou descreve uma situação. ${FMT('a expressão em inglês')} Depois, em **negrito**: **Significado**, **Tradução natural**, **Origem** (se souber), **Tom e uso** (formal, informal, gíria; EUA ou Reino Unido), **3 exemplos** com tradução, **Equivalente em português** e **Cuidado**.`},
+ debate:{i:'⚖️',n:'Debate',col:'#495057',say:1,btn:'Argumentar',h:'Diga o tema ou responda ao meu argumento…',d:'Discuto um tema com você, defendendo uma posição e pedindo argumentos para você falar mais.',tip:'Tente responder com 2 ou 3 frases.',
+  hi:'Let us debate! Pick a topic, or I will choose one.\n---\nModo Debate: diga um tema ou peça para eu escolher. Eu defendo uma posição e você argumenta. ⚖️',s:['Should we work from home?','Is social media good or bad?'],
+  f:[sel('stance','Minha posição',[['contrária à do aluno','Contra a sua'],['a favor do aluno','A favor da sua'],['escolho eu','Eu escolho']]),sel('inten','Intensidade',[['gentil','Gentil'],['firme','Firme'],['provocativa','Provocativa']]),sel('turn','Tamanho das falas',[['3 a 4 frases','Médias'],['1 a 2 frases','Curtas']]),FLANG,FCORR,FAUTO,FLVL],
+  p:c=>`Modo DEBATE. Proponha ou aceite um tema, assuma uma posição ${c.stance} e defenda-a de forma ${c.inten} e educada em ${c.turn}, terminando com uma pergunta provocativa. Peça argumentos ao aluno. ${STD} No apoio em português, traga também 2 expressões úteis para argumentar.`}
 };
-function sys(){const m=MD[$('#mode').value]||MD.talk,t=tcfg();
- const L={pt:'Todo texto de apoio e explicação em português do Brasil.',mix:'Escreva as explicações em inglês simples, usando português só para termos realmente difíceis.',en:'Escreva TUDO em inglês simples, sem português (modo imersão), com vocabulário do nível do aluno.'}[t.lang];
- const C={graves:'Corrija apenas erros que atrapalham o entendimento.',todos:'Corrija todos os erros, inclusive os pequenos.',nenhuma:'Não corrija erros: apenas continue a conversa e, no máximo, reformule a frase do aluno de forma natural.'}[t.corr];
- const Z={curta:'Seja breve: respostas curtas, sem exemplos extras.',med:'',longa:'Seja mais completo, com exemplos e explicações extras quando ajudarem.'}[t.len];
- const head=`Você é o professor "Sturand The English", professor particular de inglês de um brasileiro. Nível: ${$('#level').value}.`,pref=`Preferências do aluno: ${L} ${C} ${Z}`,body=typeof m.p==='function'?m.p():m.p;
- if(m.f==='raw')return `${body}\n${pref}`;if(m.f==='own')return `${head} ${body}\n${pref}`;
- return `${head} Modo: ${body}\nRegras: 1) Responda PRIMEIRO em inglês adequado ao nível (curto, natural, máx 4 frases). 2) Depois escreva uma linha com apenas --- e, abaixo, o apoio ao aluno: correções (❌ → ✅ com motivo breve), uma dica útil e, se houver, 1 a 2 palavras novas com tradução. 3) Se o aluno escrever em português, ajude e traduza, e peça que tente dizer em inglês. 4) Seja motivador, claro e prático. Use **negrito** só para destacar.\n${pref}`}
-function autoRead(text){const m=MD[$('#mode').value];if(!tcfg().auto||!m||!m.say)return;say(text.split('\n---')[0].replace(/\*\*/g,'').trim())}
-function modeRender(){const cur=$('#mode').value,g=$('#modeGrid'),m=MD[cur]||MD.talk;g.textContent='';
- Object.entries(MD).forEach(([k,x])=>{const c=el('span','chip'+(k===cur?' on':''),x.i+' '+x.n);c.onclick=()=>modePick(k);g.appendChild(c)});
- $('#modeDesc').textContent=m.d;$('#inp').placeholder=m.h;const s=$('#modeSug');s.textContent='';(m.s||[]).forEach(x=>{const c=el('span','chip',x);c.onclick=()=>ask(x);s.appendChild(c)})}
-function modePick(k){const sel=$('#mode');if(sel.value===k)return;sel.value=k;sel.dispatchEvent(new Event('change'))}
-$('#mode').addEventListener('change',()=>{modeRender();const m=MD[$('#mode').value];if(m){const n=el('div','note','Modo: '+m.i+' '+m.n+'. '+m.d);n.style.textAlign='center';$('#chat').appendChild(n);$('#chat').scrollTop=1e9}});
-[['tcLang','lang'],['tcCorr','corr'],['tcLen','len']].forEach(([id,k])=>{$('#'+id).value=tcfg()[k];$('#'+id).onchange=e=>store.set('tcfg',Object.assign(tcfg(),{[k]:e.target.value}))});
-$('#tcAuto').checked=tcfg().auto;$('#tcAuto').onchange=e=>store.set('tcfg',Object.assign(tcfg(),{auto:e.target.checked}));
-modeRender();
+let chats=store.get('chats',null);if(!chats){chats={};const old=store.get('chatlog',[]);if(old.length)chats.talk=old;store.set('chats',chats)}
+const curMode=()=>(MD[$('#mode').value]?$('#mode').value:'talk');
+function mcfg(k){const o={};MD[k].f.forEach(f=>{o[f.k]=f.d});return Object.assign(o,store.get('mcfg',{})[k]||{})}
+function mset(k,f,v){const a=store.get('mcfg',{});a[k]=Object.assign(a[k]||{},{[f]:v});store.set('mcfg',a);modeRender()}
+function prefLines(c){const L={pt:'Todo texto de apoio e explicação em português do Brasil.',mix:'Escreva as explicações em inglês simples, usando português só para termos realmente difíceis.',en:'Escreva TUDO em inglês simples, sem português (modo imersão).'},C={graves:'Corrija apenas erros que atrapalham o entendimento.',todos:'Corrija todos os erros, inclusive os pequenos.',nenhuma:'Não corrija erros: continue e, no máximo, reformule a frase do aluno de forma natural.'},Z={curta:'Seja breve.',med:'',longa:'Seja mais completo, com exemplos extras quando ajudarem.'};
+ return [L[c.lang],C[c.corr],Z[c.len]].filter(Boolean).join(' ')}
+function sys(){const k=curMode(),m=MD[k],c=mcfg(k),lvl=(c.lvl&&c.lvl!=='global')?c.lvl:$('#level').value;
+ return `Você é o professor "Sturand The English", professor particular de inglês de um brasileiro. Nível do aluno: ${lvl}. ${m.p(c)}\nPreferências do aluno neste modo: ${prefLines(c)}`}
+function autoRead(text){const k=curMode(),m=MD[k];if(!m.say||!mcfg(k).auto)return;say(text.split('\n---')[0].replace(/\*\*/g,'').trim())}
+function chatSave(u,a){const k=curMode();(chats[k]=chats[k]||[]).push({role:'user',text:u},{role:'assistant',text:a});if(chats[k].length>200)chats[k]=chats[k].slice(-200);try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}modeRender()}
+function restoreChat(){const k=curMode(),L=chats[k]||[];$('#chat').textContent='';history=L.map(x=>({role:x.role,content:x.text}));if(!L.length)addMsg('assistant',MD[k].hi);L.forEach(x=>addMsg(x.role,x.text))}
+function fillAI(d,text){d.innerHTML=md(text);const m=MD[curMode()],en=text.split('\n---')[0].replace(/\*\*/g,'').trim(),t=document.createElement('div');t.className='tools';
+ const B=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;t.appendChild(b)};
+ if(m.say){B('🔊 Ouvir',()=>say(en));B('🐢 Devagar',()=>say(en,.7))}
+ (m.act||[]).forEach(a=>{if(a==='copy')B('📋 Copiar',()=>{try{navigator.clipboard.writeText(text.replace(/\*\*/g,''))}catch(e){}});if(a==='vocab')B('🗂️ Salvar no flashcards',()=>saveVocab(text))});
+ B('⭐ Salvar',()=>{const w=prompt('Palavra ou frase para salvar:',m.say?en:'');if(w)saveWord(w.trim(),'')});d.appendChild(t)}
+function saveVocab(text){let n=0;text.split('\n').forEach(l=>{const m=l.match(/\*\*(.+?)\*\*\s*[—–-]\s*(.+)/);if(!m)return;const p=m[2].split(/\s+[—–-]\s+/),w=m[1].trim(),mean=(p[1]||p[0]||'').trim(),ex=p.slice(2).join(' — ').trim();if(w&&!words.some(c=>c.w.toLowerCase()===w.toLowerCase())){saveWord(w,mean,{ex,tag:'vocabulário'});n++}});alert(n?n+' item(ns) salvo(s) nos flashcards.':'Nenhum item novo encontrado para salvar.')}
+function pronSpeak(){const L=chats.pron||[],last=[...L].reverse().find(x=>x.role==='user'),target=last?last.text:'',SR=window.SpeechRecognition||window.webkitSpeechRecognition,e=$('#chatErr');
+ if(!target){e.textContent='Envie primeiro a palavra ou frase que você quer treinar.';return}if(!SR){e.textContent='Use o Chrome ou o Edge para reconhecimento de voz.';return}
+ const r=new SR();r.lang='en-US';e.textContent='🎤 Fale agora: '+target;r.onresult=ev=>{e.textContent='';ask(`Pratiquei a pronúncia de "${target}". O reconhecimento de voz entendeu: "${ev.results[0][0].transcript}". Avalie a minha pronúncia comparando com o alvo e diga o que ficou bom e o que melhorar.`)};r.onerror=()=>{e.textContent='Não consegui ouvir. Tente de novo.'};try{r.start()}catch(x){}}
+function trSwap(){const o=['auto','ptEn','enPt'],c=mcfg('translate');mset('translate','dir',o[(o.indexOf(c.dir)+1)%3]);cfgRender()}
+function cfgRender(){const k=curMode(),m=MD[k],c=mcfg(k),box=$('#modeCfg');box.textContent='';$('#modeCfgT').textContent='⚙️ Ajustes de '+m.n;
+ m.f.forEach(f=>{const w=el('label','note');w.style.cssText='display:flex;gap:6px;align-items:center';
+  if(f.t==='c'){const i=el('input','');i.type='checkbox';i.style.width='auto';i.checked=!!c[f.k];i.onchange=()=>mset(k,f.k,i.checked);w.append(i,f.l)}
+  else if(f.t==='t'){w.append(f.l+' ');const i=el('input','');i.value=c[f.k]||'';i.placeholder=f.ph||'';i.onchange=()=>mset(k,f.k,i.value.trim());w.appendChild(i)}
+  else{w.append(f.l+' ');const s=el('select','');f.o.forEach(([v,t])=>s.add(new Option(t,v)));s.value=c[f.k];s.onchange=()=>mset(k,f.k,s.value);w.appendChild(s)}
+  box.appendChild(w)})}
+function modeRender(){const k=curMode(),m=MD[k],c=mcfg(k);$('#chatTab').style.setProperty('--mc',m.col);
+ const g=$('#modeGrid');g.textContent='';Object.entries(MD).forEach(([key,x])=>{const n=((chats[key]||[]).length/2)|0,ch=el('span','chip'+(key===k?' on':''),x.i+' '+x.n+(n?' · '+n:''));ch.onclick=()=>modePick(key);g.appendChild(ch)});
+ const h=$('#modeHead');h.textContent='';const t=el('b','',m.i+' '+m.n);t.style.fontSize='1.1rem';h.append(t,el('div','note',m.d));
+ $('#inp').placeholder=m.h;$('#inp').style.height=m.wide?'150px':'48px';$('#send').textContent=m.btn;$('#modeTip').textContent=m.tip||'';
+ const s=$('#modeSug');s.textContent='';(m.s||[]).forEach(x=>{const ch=el('span','chip',x);ch.onclick=()=>ask(x);s.appendChild(ch)});
+ const q=$('#topics');q.textContent='';(m.q?m.q(c):[]).forEach(x=>{const ch=el('span','chip',x.l);if(x.p)ch.dataset.p=x.p;if(x.act)ch.dataset.act=x.act;q.appendChild(ch)});q.classList.toggle('hide',!m.q)}
+function modePick(k){if($('#send').disabled)return;const s=$('#mode');if(s.value===k)return;s.value=k;s.dispatchEvent(new Event('change'))}
+$('#mode').addEventListener('change',()=>{try{speechSynthesis.cancel()}catch(e){}$('#chatErr').textContent='';restoreChat();cfgRender();modeRender()});
+$('#topics').onclick=e=>{const d=e.target.dataset;if(d.act==='speak')pronSpeak();else if(d.act==='swap')trSwap();else if(d.p)ask(d.p)};
+$('#inp').onkeydown=e=>{const w=MD[curMode()].wide;if(e.key==='Enter'&&(w?e.ctrlKey:!e.shiftKey)){e.preventDefault();send()}};
+$('#inp').addEventListener('input',()=>{if(MD[curMode()].wide){const n=($('#inp').value.trim().match(/\S+/g)||[]).length;$('#modeTip').textContent=MD.write.tip+'  ·  '+n+' palavras'}});
+$('#chNew').onclick=()=>{if(confirm('Apagar a conversa deste modo e começar outra?')){chats[curMode()]=[];try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}restoreChat();modeRender()}};
+restoreChat();cfgRender();modeRender();
 // ===== instalar como aplicativo (PWA) =====
 let pwaEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEv=e;$('#pwaMsg').textContent='Pronto para instalar.'});
@@ -950,6 +1037,17 @@ $('#pwaInstall').onclick=async()=>{const m=$('#pwaMsg');
  m.textContent=(/^https:$/.test(location.protocol)||location.hostname==='localhost')?'Use o ícone de instalar na barra de endereço ou o menu ⋮ → “Instalar aplicativo”.':'A instalação só fica disponível quando o app está publicado em um endereço https (veja o passo a passo de publicação).'};
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// ===== termos, privacidade e recursos experimentais =====
+const TERMS_V=1;
+function termsShow(ro){$('#termsBox').classList.remove('hide');$('#termsAsk').classList.toggle('hide',!!ro);$('#termsClose').classList.toggle('hide',!ro);$('#termsText').parentElement.scrollTop=0}
+$('#termsChk').onchange=e=>{$('#termsOk').disabled=!e.target.checked};
+$('#termsOk').onclick=()=>{store.set('terms',{v:TERMS_V,at:new Date().toISOString()});$('#termsBox').classList.add('hide')};
+$('#termsX').onclick=()=>$('#termsBox').classList.add('hide');
+$('#termsOpen').onclick=()=>termsShow(true);
+{const t=store.get('terms',null);if(!t||t.v<TERMS_V)termsShow(false)}
+function applyAiTr(){const on=store.get('aiTr',false);[$('#ytTr'),$('#ytTrMin').parentElement,$('#lyYtTr')].forEach(e=>e.classList.toggle('hide',!on));$('#aiTrChk').checked=on}
+$('#aiTrChk').onchange=e=>{store.set('aiTr',e.target.checked);applyAiTr()};applyAiTr();
 </script>
+
 </body>
 </html>
