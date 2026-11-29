@@ -229,7 +229,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
 
   <section id="voiceTab" class="card hide">
     <div class="row"><select id="vSc"><option>conversa livre do dia a dia</option><option>entrevista de emprego</option><option>viagem (aeroporto, hotel)</option><option>restaurante (eu sou o cliente)</option><option>reunião de trabalho</option></select>
-    <button class="btn" id="vGo">🎙️ Iniciar conversa</button><button class="btn ghost hide" id="vStop">⏹️ Parar</button><button class="btn ghost" id="vClear">🗑️ Limpar histórico</button></div>
+    <button class="btn" id="vGo">🎙️ Iniciar conversa</button><button class="btn ghost hide" id="vStop">⏹️ Parar</button><button class="btn hide" id="vDone">✅ Terminei de falar</button><label class="note">Esperar</label><select id="vWait"><option value="2500">2,5 s de pausa</option><option value="4000">4 s de pausa</option><option value="6000">6 s de pausa</option><option value="10000">10 s de pausa</option><option value="manual">Só quando eu clicar em “Terminei”</option></select><button class="btn ghost" id="vClear">🗑️ Limpar histórico</button></div>
     <p class="note">Use o Chrome ou o Edge e permita o microfone. Fale em inglês: o professor responde em voz alta e volta a ouvir você sozinho. Prefira fones para evitar eco.</p>
     <div id="vSt" style="font-weight:600;margin:8px 0"></div>
     <div id="vLive" class="note" style="min-height:1.4em"></div>
@@ -384,8 +384,7 @@ $('#mic').onclick=async()=>{
  if(recOn){try{dict?await dict.stop():rec&&rec.stop()}catch(e){}recOn=false;m.classList.remove('rec');return}
  try{
   if(dict){dict.onFinal(({text})=>{$('#inp').value=($('#inp').value+' '+text).trim()});dict.onState(({state})=>{if(state==='idle'){recOn=false;m.classList.remove('rec')}});await dict.start();recOn=true;m.classList.add('rec')}
-  else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new SR();rec.lang='en-US';rec.interimResults=false;
-   rec.onresult=e=>{$('#inp').value=($('#inp').value+' '+e.results[0][0].transcript).trim()};rec.onend=()=>{recOn=false;m.classList.remove('rec')};rec.start();recOn=true;m.classList.add('rec')}
+  else{const base=$('#inp').value;rec=listenSlow(t=>{$('#inp').value=(base+' '+t).trim()},()=>{recOn=false;m.classList.remove('rec')},er=>{if(er==='not-allowed'||er==='service-not-allowed'||er==='nosr'){$('#chatErr').textContent=er==='nosr'?'Use o Chrome ou o Edge para falar no microfone.':'Microfone bloqueado. Permita o microfone no navegador.'}});if(rec){recOn=true;m.classList.add('rec')}}
  }catch(e){recOn=false;m.classList.remove('rec');$('#chatErr').textContent='Microfone indisponível. Você pode digitar normalmente.'}};
 
 // quiz
@@ -543,20 +542,13 @@ function vSt(t){$('#vSt').textContent=t}
 function vSys(){return `Você é um professor de inglês conversando POR VOZ com um brasileiro, nível ${$('#level').value}. Cenário: ${$('#vSc').value}. Regras: responda em inglês, no máximo 2 frases curtas e naturais, terminando com uma pergunta simples. Depois escreva uma linha só com --- e, em português, no máximo 2 frases: se o aluno errou, mostre a correção (ex.: ❌ I go yesterday → ✅ I went yesterday); se não errou, elogie rapidamente. Não use listas.`}
 function vBubble(role,text){const d=el('div','msg '+(role==='user'?'me':'ai'));if(role==='user')d.textContent=text;else d.innerHTML=md(text);$('#vLog').appendChild(d);$('#vLog').scrollTop=1e9;return d}
 function speakAsync(t){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;let f=false;const fin=()=>{if(!f){f=true;res()}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(4000,t.length*110))}catch(e){res()}})}
-function vListen(){if(!vOn)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){vSt('Seu navegador não tem reconhecimento de voz. Use o Chrome ou o Edge.');vStop();return}
- let fin='';vRec=new SR();vRec.lang='en-US';vRec.interimResults=true;
- vRec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('#vLive').textContent=t;if(e.results[e.results.length-1].isFinal)fin=t};
- vRec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){vSt('Microfone bloqueado. Permita o microfone no navegador e tente de novo.');vStop()}else if(e.error!=='no-speech'&&e.error!=='aborted'){if(++vErr>3){vSt('Erro no reconhecimento de voz: '+e.error);vStop()}}};
- vRec.onend=()=>{if(!vOn)return;if(fin.trim()){vErr=0;vTurn(fin.trim())}else setTimeout(vListen,250)};
- vSt('🎤 Ouvindo… fale em inglês');$('#vLive').textContent='';try{vRec.start()}catch(e){setTimeout(vListen,500)}}
-async function vTurn(text,silent){if(!vOn)return;vSt('🤔 O professor está pensando…');if(!silent){vBubble('user',text);track('voice');vLogData.push({role:'user',text})}vH.push({role:'user',content:text});
+async function vTurn(text,silent){if(!vOn)return;$('#vDone').classList.add('hide');clearTimeout(vTimer);vSt('🤔 O professor está pensando…');if(!silent){vBubble('user',text);track('voice');vLogData.push({role:'user',text})}vH.push({role:'user',content:text});
  let m=vH.slice(-9).map(x=>({role:x.role,content:x.content}));while(m.length&&m[0].role!=='user')m.shift();m[0]={role:'user',content:'[INSTRUÇÕES]\n'+vSys()+'\n[FIM]\n'+m[0].content};
  const bub=vBubble('assistant','…');
  try{const r=await sample(m,{cache:false,onText:({text})=>{bub.innerHTML=md(text);$('#vLog').scrollTop=1e9}});vH.push({role:'assistant',content:r.text});vLogData.push({role:'assistant',text:r.text});if(vLogData.length>100)vLogData=vLogData.slice(-100);store.set('vlog',vLogData);
   if(!vOn)return;const en=r.text.split('\n---')[0].replace(/\*\*/g,'').trim();vSt('🔊 O professor está falando…');await speakAsync(en);vListen()}
  catch(e){bub.remove();vH.pop();vSt((e&&e.message)||'Erro ao falar com a IA.');vStop()}}
-function vStop(){const was=vOn;vOn=false;try{vRec&&vRec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if($('#vGo')){$('#vGo').classList.remove('hide');$('#vStop').classList.add('hide');if(was&&!$('#vSt').textContent.startsWith('Erro')&&!$('#vSt').textContent.includes('bloqueado')&&!$('#vSt').textContent.includes('navegador'))vSt('Conversa pausada.')}}
+function vStop(){const was=vOn;vOn=false;clearTimeout(vTimer);$('#vDone')&&$('#vDone').classList.add('hide');try{vRec&&vRec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if($('#vGo')){$('#vGo').classList.remove('hide');$('#vStop').classList.add('hide');if(was&&!$('#vSt').textContent.startsWith('Erro')&&!$('#vSt').textContent.includes('bloqueado')&&!$('#vSt').textContent.includes('navegador'))vSt('Conversa pausada.')}}
 $('#vGo').onclick=()=>{if(!sample)return;vOn=true;vErr=0;vH=[];$('#vGo').classList.add('hide');$('#vStop').classList.remove('hide');
  vTurn('Hello! Please start the conversation with a short greeting and a simple question.',true)};
 $('#vStop').onclick=vStop;
@@ -1004,9 +996,9 @@ function fillAI(d,text){d.innerHTML=md(text);const m=MD[curMode()],en=text.split
  (m.act||[]).forEach(a=>{if(a==='copy')B('📋 Copiar',()=>{try{navigator.clipboard.writeText(text.replace(/\*\*/g,''))}catch(e){}});if(a==='vocab')B('🗂️ Salvar no flashcards',()=>saveVocab(text))});
  B('⭐ Salvar',()=>{const w=prompt('Palavra ou frase para salvar:',m.say?en:'');if(w)saveWord(w.trim(),'')});d.appendChild(t)}
 function saveVocab(text){let n=0;text.split('\n').forEach(l=>{const m=l.match(/\*\*(.+?)\*\*\s*[—–-]\s*(.+)/);if(!m)return;const p=m[2].split(/\s+[—–-]\s+/),w=m[1].trim(),mean=(p[1]||p[0]||'').trim(),ex=p.slice(2).join(' — ').trim();if(w&&!words.some(c=>c.w.toLowerCase()===w.toLowerCase())){saveWord(w,mean,{ex,tag:'vocabulário'});n++}});alert(n?n+' item(ns) salvo(s) nos flashcards.':'Nenhum item novo encontrado para salvar.')}
-function pronSpeak(){const L=chats.pron||[],last=[...L].reverse().find(x=>x.role==='user'),target=last?last.text:'',SR=window.SpeechRecognition||window.webkitSpeechRecognition,e=$('#chatErr');
- if(!target){e.textContent='Envie primeiro a palavra ou frase que você quer treinar.';return}if(!SR){e.textContent='Use o Chrome ou o Edge para reconhecimento de voz.';return}
- const r=new SR();r.lang='en-US';e.textContent='🎤 Fale agora: '+target;r.onresult=ev=>{e.textContent='';ask(`Pratiquei a pronúncia de "${target}". O reconhecimento de voz entendeu: "${ev.results[0][0].transcript}". Avalie a minha pronúncia comparando com o alvo e diga o que ficou bom e o que melhorar.`)};r.onerror=()=>{e.textContent='Não consegui ouvir. Tente de novo.'};try{r.start()}catch(x){}}
+function pronSpeak(){const L=chats.pron||[],last=[...L].reverse().find(x=>x.role==='user'),target=last?last.text:'',e=$('#chatErr');
+ if(!target){e.textContent='Envie primeiro a palavra ou frase que você quer treinar.';return}
+ e.textContent='🎤 Fale agora: '+target;const r=listenSlow(t=>{e.textContent='🎤 '+t},t=>{if(t){e.textContent='';ask(`Pratiquei a pronúncia de "${target}". O reconhecimento de voz entendeu: "${t}". Avalie a minha pronúncia comparando com o alvo e diga o que ficou bom e o que melhorar.`)}else e.textContent='Não consegui ouvir. Tente de novo.'},er=>{e.textContent=er==='nosr'?'Use o Chrome ou o Edge para reconhecimento de voz.':(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')})}
 function trSwap(){const o=['auto','ptEn','enPt'],c=mcfg('translate');mset('translate','dir',o[(o.indexOf(c.dir)+1)%3]);cfgRender()}
 function cfgRender(){const k=curMode(),m=MD[k],c=mcfg(k),box=$('#modeCfg');box.textContent='';$('#modeCfgT').textContent='⚙️ Ajustes de '+m.n;
  m.f.forEach(f=>{const w=el('label','note');w.style.cssText='display:flex;gap:6px;align-items:center';
@@ -1047,7 +1039,28 @@ $('#termsOpen').onclick=()=>termsShow(true);
 {const t=store.get('terms',null);if(!t||t.v<TERMS_V)termsShow(false)}
 function applyAiTr(){const on=store.get('aiTr',false);[$('#ytTr'),$('#ytTrMin').parentElement,$('#lyYtTr')].forEach(e=>e.classList.toggle('hide',!on));$('#aiTrChk').checked=on}
 $('#aiTrChk').onchange=e=>{store.set('aiTr',e.target.checked);applyAiTr()};applyAiTr();
+// ===== microfone: espera mais pela sua fala =====
+let vTimer=null,vDone=false,vBase='',vTxt='';
+function vArm(){clearTimeout(vTimer);const w=$('#vWait').value;if(w==='manual')return;vTimer=setTimeout(vFinish,+w)}
+function vFinish(){clearTimeout(vTimer);const t=vTxt.trim();if(!t||vDone||!vOn)return;vDone=true;$('#vDone').classList.add('hide');try{vRec&&vRec.abort()}catch(e){}vErr=0;vTurn(t)}
+function vListen(){if(!vOn)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){vSt('Seu navegador não tem reconhecimento de voz. Use o Chrome ou o Edge.');vStop();return}
+ vBase='';vTxt='';vDone=false;$('#vLive').textContent='';$('#vDone').classList.remove('hide');vSt('🎤 Ouvindo… pode falar com calma, eu espero você terminar.');vStart(SR)}
+function vStart(SR){if(!vOn||vDone)return;let cur='';vRec=new SR();vRec.lang='en-US';vRec.interimResults=true;vRec.continuous=true;
+ vRec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';cur=t.trim();vTxt=(vBase+' '+cur).trim();$('#vLive').textContent=vTxt;vArm()};
+ vRec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){vSt('Microfone bloqueado. Permita o microfone no navegador e tente de novo.');vStop()}else if(e.error!=='no-speech'&&e.error!=='aborted'){if(++vErr>3){vSt('Erro no reconhecimento de voz: '+e.error);vStop()}}};
+ vRec.onend=()=>{if(!vOn||vDone)return;vBase=(vBase+' '+cur).trim();vTxt=vBase;cur='';setTimeout(()=>vStart(SR),150)};
+ try{vRec.start()}catch(e){setTimeout(()=>vStart(SR),500)}}
+$('#vWait').value=store.get('vwaitsel','4000');$('#vWait').onchange=e=>{store.set('vwaitsel',e.target.value);vArm()};
+$('#vDone').onclick=vFinish;
+function listenSlow(onLive,onDone,onErr){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onErr&&onErr('nosr');return null}
+ const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=true;let txt='',tm=null,fin=false;
+ const stop=()=>{try{r.stop()}catch(e){}},arm=ms=>{clearTimeout(tm);const w=store.get('vwaitsel','4000');if(w==='manual'&&!ms)return;tm=setTimeout(stop,ms||+w)};
+ r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';txt=t.trim();onLive&&onLive(txt);arm()};
+ r.onerror=e=>{onErr&&onErr(e.error)};r.onend=()=>{clearTimeout(tm);if(!fin){fin=true;onDone(txt)}};
+ try{r.start();arm(10000)}catch(e){onErr&&onErr('start')}return r}
 </script>
+
 
 </body>
 </html>
