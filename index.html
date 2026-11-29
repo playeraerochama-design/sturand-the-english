@@ -101,12 +101,14 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   <div class="tabs" id="tabs">
     <button class="tab on" data-t="chat">💬 Professor</button>
     <button class="tab" data-t="voice">🎙️ Voz</button>
+    <button class="tab" data-t="lvl">🎯 Meu nível</button>
     <button class="tab" data-t="quiz">🧠 Quiz</button>
     <button class="tab" data-t="word">🔍 Dissecar palavra</button>
     <button class="tab" data-t="lyr">🎵 Letra / Texto</button>
     <button class="tab" data-t="vid">🎬 Vídeo</button>
     <button class="tab" data-t="vocab">🗂️ Flashcards</button>
     <button class="tab" data-t="ex">✍️ Exercícios</button>
+    <button class="tab" data-t="err">📒 Meus erros</button>
     <button class="tab" data-t="prog">📊 Progresso</button>
     <button class="tab" data-t="cfg">⚙️ Configurações</button>
     <button class="tab" data-t="plan">🗺️ Plano</button>
@@ -133,6 +135,10 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <p class="note" id="modeTip"></p>
     <p class="note err" id="chatErr"></p><p class="note"><a href="#" id="chgKey">Trocar chave</a> · <a href="#" id="chgModel">Trocar modelo</a></p>
   </section>
+
+  <section id="errTab" class="card hide"><div id="erBox"></div></section>
+
+  <section id="lvlTab" class="card hide"><div id="lvBox"></div></section>
 
   <section id="quizTab" class="card hide">
     <div class="row">
@@ -248,7 +254,18 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <h3 style="margin:0 0 8px">Aplicativo</h3>
     <div class="row"><button class="btn" id="pwaInstall">📲 Instalar como aplicativo</button><span class="note" id="pwaMsg"></span></div>
     <div class="row"><button class="btn ghost" id="termsOpen">📄 Termos de uso e privacidade</button></div>
+    <div class="row"><span class="note" id="verInfo"></span><button class="btn ghost" id="verCheck">🔄 Verificar atualização</button></div>
+    <p class="note" id="verMsg"></p>
+    <div class="row"><button class="btn ghost" id="fbOpen">💬 Enviar feedback ou reportar erro</button></div>
+    <p class="note" id="aiUse"></p>
+    <p class="note">O limite gratuito do Google varia por modelo e por conta. Quando ele acaba, o app mostra uma contagem regressiva e, se a espera for curta, tenta de novo sozinho.</p>
+    <details style="margin-bottom:8px"><summary class="note" style="cursor:pointer">📝 Novidades desta versão</summary><div id="verLog" class="note" style="margin-top:6px"></div></details>
     <div class="row"><label class="note"><input type="checkbox" id="aiTrChk" style="width:auto"> Ativar a transcrição por IA de vídeos e músicas do YouTube (recurso experimental: use só com conteúdo que você tem direito de usar)</label></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <h3 style="margin:0 0 8px">Voz do professor</h3>
+    <div class="row"><label class="note">Voz</label><select id="vcSel" style="max-width:100%"></select><button class="btn ghost" id="vcTest">▶ Testar voz</button></div>
+    <div class="row"><label class="note">Velocidade <input type="range" id="vcRate" min="0.7" max="1.25" step="0.05" style="width:140px;padding:0"></label><label class="note">Tom <input type="range" id="vcPitch" min="0.8" max="1.25" step="0.05" style="width:140px;padding:0"></label><label class="note"><input type="checkbox" id="vcExpr" style="width:auto"> entonação expressiva</label></div>
+    <p class="note" id="vcNote"></p>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <h3 style="margin:0 0 8px">Aparência</h3>
     <div class="row"><label class="note">Tema</label><select id="thMode"><option value="auto">Automático (segue o sistema)</option><option value="claro">Claro</option><option value="branco">Branco</option><option value="sepia">Sépia (leitura)</option><option value="escuro">Escuro</option><option value="oled">Preto (OLED)</option></select>
@@ -276,7 +293,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <div id="pBox" class="msg ai hide" style="max-width:100%"></div>
   </section>
 
-  <footer style="text-align:center;margin:20px 0 8px;color:var(--mut);font-size:.85rem">© 2026 Sturand The English · Desenvolvido por <b>Irlan Santiago</b></footer>
+  <footer style="text-align:center;margin:20px 0 8px;color:var(--mut);font-size:.85rem">© 2026 Sturand The English<span id="verFoot"></span> · <a href="#" id="fbLink">Feedback</a> · Desenvolvido por <b>Irlan Santiago</b></footer>
 </div>
 
 <div id="termsBox" class="hide" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px">
@@ -308,6 +325,18 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   <div id="termsClose" class="row hide" style="margin-top:12px"><button class="btn" id="termsX">Fechar</button></div>
  </div>
 </div>
+<div id="quotaBar" class="hide" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.25);max-width:92vw"></div>
+<div id="fbBox" class="hide" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px">
+ <div class="card" style="max-width:640px;width:100%;max-height:90vh;overflow:auto">
+  <h2 style="margin-top:0">Feedback ou erro</h2>
+  <textarea id="fbText" rows="5" placeholder="Conte o que aconteceu, o que você esperava e o que estava fazendo no app…"></textarea>
+  <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ver as informações técnicas que serão incluídas</summary><pre id="fbDiag" class="note" style="white-space:pre-wrap;word-break:break-word"></pre></details>
+  <p class="note">Essas informações não incluem as suas conversas nem a sua chave do Google.</p>
+  <p class="note" id="fbHint">Copie a mensagem e envie pelas mensagens do Apoia.se ou pelo canal do YouTube de Irlan Santiago.</p>
+  <div class="row"><button class="btn" id="fbCopy">📋 Copiar mensagem</button><button class="btn ghost hide" id="fbMail">✉️ Enviar por e-mail</button><button class="btn ghost hide" id="fbUrl">🔗 Abrir página de contato</button><button class="btn ghost" id="fbX">Fechar</button></div>
+  <p class="note" id="fbOk"></p>
+ </div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -318,10 +347,11 @@ function stats(){$('#sMsg').textContent=msgCount;$('#sWords').textContent=words.
 stats();
 function getKey(){let k=store.get('gkey','');if(!k){k=prompt('Cole sua chave GRATIS do Google AI Studio (aistudio.google.com/apikey). Ela fica salva so neste navegador:')||'';if(k)store.set('gkey',k.trim())}return k.trim()}
 async function gem(model,key,contents,onText,think){
+ aiCount();
  const body={contents,generationConfig:{maxOutputTokens:3000}};if(think===undefined?store.get('gthinkoff',true):think)body.generationConfig.thinkingConfig={thinkingBudget:0};
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':streamGenerateContent?alt=sse',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
  if(!r.ok){let d={};try{d=await r.json()}catch(e){}const msg=(d.error&&d.error.message)||('HTTP '+r.status);
-  if(think!==false&&/thinking/i.test(msg))return gem(model,key,contents,onText,false);return {ok:false,status:r.status,msg}}
+  if(think!==false&&/thinking/i.test(msg))return gem(model,key,contents,onText,false);return {ok:false,status:r.status,msg,retry:parseRetry(d,msg)}}
  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
  while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
   while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
@@ -329,16 +359,17 @@ async function gem(model,key,contents,onText,think){
  return {ok:true,status:200,text}}
 async function listModels(key){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',{headers:{'x-goog-api-key':key}});const d=await r.json();
  return (d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(m.name)&&!/image|tts|live|audio|thinking|exp|lite|8b|embed/.test(m.name)).map(m=>m.name.replace('models/','')).reverse()}catch(e){return []}}
-async function callAI(messages,onText){const key=getKey();if(!key)throw {code:'not_granted',message:'Sem chave.'};
+async function callAI1(messages,onText){const key=getKey();if(!key)throw {code:'not_granted',message:'Sem chave.'};
  const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
- let tried=[],last='';
+ let tried=[],last='',q429=null;
  async function attempt(model){if(tried.includes(model))return null;tried.push(model);const r=await gem(model,key,contents,onText);
   if(r.ok){const t=r.text;if(t){store.set('gmodel',model);return t}last='Resposta vazia do modelo '+model;return null}
-  last=r.msg;if(/API key|API_KEY/i.test(r.msg)){store.set('gkey','');throw {code:'key',message:'Chave invalida. Clique em "Trocar chave" e cole a chave de novo. ('+r.msg+')'}}
+  if(r.status===429)q429={wait:r.retry,daily:/PerDay|per day/i.test(r.msg)};last=r.msg;if(/API key|API_KEY/i.test(r.msg)){store.set('gkey','');throw {code:'key',message:'Chave invalida. Clique em "Trocar chave" e cole a chave de novo. ('+r.msg+')'}}
   return null}
  let t=await attempt(store.get('gmodel','gemini-flash-latest'));if(t)return t;
  t=await attempt('gemini-flash-latest');if(t)return t;
  for(const m of (await listModels(key)).slice(0,4)){t=await attempt(m);if(t)return t}
+ if(q429)throw quotaErr(q429.wait,q429.daily);
  throw {code:'fail',message:'Nao foi possivel usar nenhum modelo gratuito. Ultimo erro do Google: '+last}}
 sample=async(input,o)=>{const m=typeof input==='string'?[{role:'user',content:input}]:input;const text=await callAI(m,o&&o.onText);return {text}};
 sample.json=async p=>{const t=await callAI([{role:'user',content:p}]);const m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t)};
@@ -352,13 +383,12 @@ $('#chgKey').onclick=e=>{e.preventDefault();store.set('gkey','');getKey()};
 $('#chgModel').onclick=e=>{e.preventDefault();const m=prompt('Nome do modelo Gemini (padrao: gemini-flash-latest):',store.get('gmodel','gemini-flash-latest'));if(m)store.set('gmodel',m.trim())};
 // tabs
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===e.target));
- ['chat','voice','quiz','word','lyr','vid','vocab','ex','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='ex')exInit();if(t!=='voice')vStop();if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
+ ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='lvl'&&!T)lvIntro();if(t==='ex')exInit();if(t!=='voice')vStop();if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
 
 // system prompt
 
 function addMsg(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');
  if(role==='user')d.textContent=text;else fillAI(d,text);$('#chat').appendChild(d);$('#chat').scrollTop=1e9;return d}
-function say(t,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r||.95;speechSynthesis.speak(u)}catch(e){}}
 
 async function ask(userText){
  if(!sample){$('#chatErr').textContent='IA indisponível neste ambiente.';return}
@@ -541,11 +571,10 @@ let vOn=false,vRec=null,vH=[],vErr=0;
 function vSt(t){$('#vSt').textContent=t}
 function vSys(){return `Você é um professor de inglês conversando POR VOZ com um brasileiro, nível ${$('#level').value}. Cenário: ${$('#vSc').value}. Regras: responda em inglês, no máximo 2 frases curtas e naturais, terminando com uma pergunta simples. Depois escreva uma linha só com --- e, em português, no máximo 2 frases: se o aluno errou, mostre a correção (ex.: ❌ I go yesterday → ✅ I went yesterday); se não errou, elogie rapidamente. Não use listas.`}
 function vBubble(role,text){const d=el('div','msg '+(role==='user'?'me':'ai'));if(role==='user')d.textContent=text;else d.innerHTML=md(text);$('#vLog').appendChild(d);$('#vLog').scrollTop=1e9;return d}
-function speakAsync(t){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;let f=false;const fin=()=>{if(!f){f=true;res()}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(4000,t.length*110))}catch(e){res()}})}
 async function vTurn(text,silent){if(!vOn)return;$('#vDone').classList.add('hide');clearTimeout(vTimer);vSt('🤔 O professor está pensando…');if(!silent){vBubble('user',text);track('voice');vLogData.push({role:'user',text})}vH.push({role:'user',content:text});
  let m=vH.slice(-9).map(x=>({role:x.role,content:x.content}));while(m.length&&m[0].role!=='user')m.shift();m[0]={role:'user',content:'[INSTRUÇÕES]\n'+vSys()+'\n[FIM]\n'+m[0].content};
  const bub=vBubble('assistant','…');
- try{const r=await sample(m,{cache:false,onText:({text})=>{bub.innerHTML=md(text);$('#vLog').scrollTop=1e9}});vH.push({role:'assistant',content:r.text});vLogData.push({role:'assistant',text:r.text});if(vLogData.length>100)vLogData=vLogData.slice(-100);store.set('vlog',vLogData);
+ try{const r=await sample(m,{cache:false,onText:({text})=>{bub.innerHTML=md(text);$('#vLog').scrollTop=1e9}});vH.push({role:'assistant',content:r.text});vLogData.push({role:'assistant',text:r.text});errCapture(r.text,text,'voz');if(vLogData.length>100)vLogData=vLogData.slice(-100);store.set('vlog',vLogData);
   if(!vOn)return;const en=r.text.split('\n---')[0].replace(/\*\*/g,'').trim();vSt('🔊 O professor está falando…');await speakAsync(en);vListen()}
  catch(e){bub.remove();vH.pop();vSt((e&&e.message)||'Erro ao falar com a IA.');vStop()}}
 function vStop(){const was=vOn;vOn=false;clearTimeout(vTimer);$('#vDone')&&$('#vDone').classList.add('hide');try{vRec&&vRec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if($('#vGo')){$('#vGo').classList.remove('hide');$('#vStop').classList.add('hide');if(was&&!$('#vSt').textContent.startsWith('Erro')&&!$('#vSt').textContent.includes('bloqueado')&&!$('#vSt').textContent.includes('navegador'))vSt('Conversa pausada.')}}
@@ -664,7 +693,7 @@ $('#aFill').onclick=()=>fcEnrich(incompl());
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#xJson').onclick=()=>dl('flashcards.json',JSON.stringify(words,null,1),'application/json');
 $('#xTsv').onclick=()=>dl('flashcards.tsv',words.map(c=>[c.w,c.m,c.ex,c.tag].map(v=>String(v||'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'),'text/tab-separated-values');
-const BK=['chats','mcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
+const BK=['errlog','voice','vset','chats','mcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
 $('#xBk').onclick=()=>{const o={backup:1};BK.forEach(k=>{o[k]=store.get(k,null)});dl('sturand-backup-'+today()+'.json',JSON.stringify(o),'application/json')};
 $('#xIn').onclick=()=>$('#xFile').click();
 $('#xFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const t=String(rd.result);let j=null;try{j=JSON.parse(t)}catch(x){}
@@ -818,7 +847,7 @@ async function ytTrChunk(id,a,b,key,kind){const model=store.get('gmodel','gemini
   if(r.ok){store.set(vk,i);return{text:((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join(''),abs:!v.clip}}
   const m=(d.error&&d.error.message)||('HTTP '+r.status);last=m;
   if(/API key/i.test(m)){store.set('gkey','');throw new Error('Chave inválida. Cole a chave de novo em ⚙️ Configurações.')}
-  if(r.status!==400)throw new Error('Google: '+m)}
+  if(r.status===429)throw quotaErr(parseRetry(d,m),/PerDay|per day/i.test(m));if(r.status!==400)throw new Error('Google: '+m)}
  throw new Error('Google: '+last+' (tentei os formatos de pedido). Tente outro modelo em ⚙️ Configurações ou outro vídeo.')}
 async function ytTranscribe(){const msg=$('#ytMsg'),id=yt.id||ytId($('#ytUrl').value);if(!id){msg.textContent='Cole o link do YouTube primeiro.';return}
  const key=getKey();if(!key)return;const k='yt:'+id,ends=store.get('vdtrend',{});let start=0,raw='',note='';
@@ -988,7 +1017,7 @@ function prefLines(c){const L={pt:'Todo texto de apoio e explicação em portugu
 function sys(){const k=curMode(),m=MD[k],c=mcfg(k),lvl=(c.lvl&&c.lvl!=='global')?c.lvl:$('#level').value;
  return `Você é o professor "Sturand The English", professor particular de inglês de um brasileiro. Nível do aluno: ${lvl}. ${m.p(c)}\nPreferências do aluno neste modo: ${prefLines(c)}`}
 function autoRead(text){const k=curMode(),m=MD[k];if(!m.say||!mcfg(k).auto)return;say(text.split('\n---')[0].replace(/\*\*/g,'').trim())}
-function chatSave(u,a){const k=curMode();(chats[k]=chats[k]||[]).push({role:'user',text:u},{role:'assistant',text:a});if(chats[k].length>200)chats[k]=chats[k].slice(-200);try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}modeRender()}
+function chatSave(u,a){const k=curMode();errCapture(a,u,k);(chats[k]=chats[k]||[]).push({role:'user',text:u},{role:'assistant',text:a});if(chats[k].length>200)chats[k]=chats[k].slice(-200);try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}modeRender()}
 function restoreChat(){const k=curMode(),L=chats[k]||[];$('#chat').textContent='';history=L.map(x=>({role:x.role,content:x.text}));if(!L.length)addMsg('assistant',MD[k].hi);L.forEach(x=>addMsg(x.role,x.text))}
 function fillAI(d,text){d.innerHTML=md(text);const m=MD[curMode()],en=text.split('\n---')[0].replace(/\*\*/g,'').trim(),t=document.createElement('div');t.className='tools';
  const B=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;t.appendChild(b)};
@@ -1059,7 +1088,177 @@ function listenSlow(onLive,onDone,onErr){const SR=window.SpeechRecognition||wind
  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';txt=t.trim();onLive&&onLive(txt);arm()};
  r.onerror=e=>{onErr&&onErr(e.error)};r.onend=()=>{clearTimeout(tm);if(!fin){fin=true;onDone(txt)}};
  try{r.start();arm(10000)}catch(e){onErr&&onErr('start')}return r}
+// ===== teste de nivel (CEFR) =====
+const LV=['A1 Iniciante','A2 Básico','B1 Intermediário','B2 Intermediário superior','C1 Avançado'],LVS=['A1','A2','B1','B2','C1'];
+const LVD=['Entende e usa expressões muito básicas do dia a dia, apresenta-se e faz perguntas simples.','Comunica-se em situações simples e rotineiras e descreve o passado e planos próximos em frases curtas.','Resolve a maioria das situações de viagem, conta experiências, dá opiniões e explica planos de forma simples.','Conversa com fluência sobre muitos assuntos, entende textos complexos e se expressa com clareza e detalhes.','Usa o inglês de forma flexível em contextos profissionais e acadêmicos e entende textos longos e nuances.'];
+const PASS=["Tom works in a bookshop from Monday to Friday. On Saturdays he plays football with his friends, and on Sundays he visits his grandmother. He doesn't like cooking, so he usually eats at restaurants.","Many people think that working from home is easy, but it can be difficult to stay focused. Maria, a graphic designer, says that she has to follow a strict routine. She starts at eight, takes a proper lunch break, and switches off her computer at six. \"Otherwise,\" she explains, \"work never ends.\"","A recent survey suggests that people who read printed books retain more information than those who read on screens, although the difference is small. Researchers believe that physical pages help readers build a mental map of the text. However, they warn that habits matter: those who regularly read on screens may eventually perform just as well.","While proponents of remote work highlight flexibility and reduced commuting, critics argue that the erosion of boundaries between professional and personal life carries hidden costs. Employees may feel compelled to remain permanently available, which, paradoxically, can undermine the very productivity the arrangement was meant to enhance."];
+// formato: [nivel, habilidade (g,v,r), pergunta, [correta, errada, errada, errada], texto]
+const QB=[
+[0,'g','She ___ a teacher.',['is','are','am','be']],[0,'g','I ___ coffee every morning.',['drink','drinks','drinking','drank']],[0,'v','What is the opposite of "hot"?',['cold','big','fast','new']],[0,'g','___ you like pizza?',['Do','Does','Are','Is']],[0,'g','There ___ two books on the table.',['are','is','am','be']],[0,'v','I would like a ___ of water, please.',['glass','plate','fork','knife']],[0,'g','My brother ___ in London.',['lives','live','living','to live']],[0,'g','I eat ___ orange every day.',['an','a','two','many']],[0,'v','Monday, Tuesday, ___',['Wednesday','April','Summer','Morning']],[0,'g','They ___ at home now.',['are','is','do','does']],[0,'g','How ___ is this book? Ten dollars.',['much','many','long','old']],[0,'v','I go to ___ by bus.',['work','works','working','worked']],
+[1,'g','I ___ to the cinema yesterday.',['went','go','goes','going']],[1,'g','She is ___ than her sister.',['taller','tall','tallest','more tall']],[1,'g','We ___ dinner when the phone rang.',['were having','have','are having','had have']],[1,'v','I am hungry. I would like something to ___.',['eat','play','drive','wear']],[1,'g',"There isn't ___ milk in the fridge.",['any','some','a','many']],[1,'g','What ___ you doing tomorrow evening?',['are','do','did','have']],[1,'v','A person who cooks in a restaurant is a ___.',['chef','pilot','nurse','driver']],[1,'g','He has lived here ___ 2019.',['since','for','from','in']],[1,'g','You ___ wear a seatbelt in the car. It is the law.',['must','may','can','would']],[1,'v','The bank is ___ the post office and the supermarket.',['between','among','under','over']],[1,'g','How ___ people are there in your family?',['many','much','long','often']],[1,'r','What does Tom do on Sundays?',['He visits his grandmother','He plays football','He works at the shop','He cooks dinner'],0],[1,'r','Why does Tom usually eat at restaurants?',['He does not like cooking','He works in a restaurant','His friends cook for him','He has no kitchen'],0],
+[2,'g','If I ___ more money, I would buy a bigger house.',['had','have','will have','would have']],[2,'g','The report ___ by the manager yesterday.',['was written','wrote','has written','is writing']],[2,'g','I have not seen him ___ last month.',['since','for','ago','during']],[2,'v','She was ___ when she heard the good news.',['delighted','delight','delighting','delightful']],[2,'g','He asked me whether I ___ coffee.',['liked','like','do like','am liking']],[2,'v','I am afraid I cannot ___ with your opinion.',['agree','accept','think','believe']],[2,'g','You ___ smoke here. It is forbidden.',["mustn't","don't have to","needn't","didn't"]],[2,'g','By the time we arrived, the film ___.',['had started','started','has started','was starting']],[2,'v','The meeting was ___ because the manager was ill.',['called off','called up','called on','called in']],[2,'g','I am not used to ___ up so early.',['getting','get','to get','got']],[2,'r','Why does Maria follow a strict routine?',['To stop work from taking over her day','To finish earlier than her colleagues','Because her company requires it','Because she dislikes lunch breaks'],1],[2,'r','What does "switches off" mean in the text?',['stops using','repairs','cleans','buys'],1],
+[3,'g','Had I known about the delay, I ___ earlier.',['would have left','would leave','had left','will leave']],[3,'g','She suggested ___ a taxi because it was late.',['taking','to take','take','took']],[3,'v','His argument was so ___ that nobody could disagree with it.',['compelling','compelled','compel','compellingly']],[3,'g','I wish I ___ more time to study last week.',['had had','have','would have','had']],[3,'g','Not only ___ late, but he also forgot the documents.',['did he arrive','he arrived','he did arrive','arrived he']],[3,'v','The company will ___ its new product next spring.',['launch','lunch','lounge','laundry']],[3,'g','The more you practise, ___ you become.',['the better','better','the best','best']],[3,'v','Despite the heavy rain, the match went ___ as planned.',['ahead','forward on','along','off']],[3,'g','He denied ___ the window.',['breaking','to break','break','broke']],[3,'v','She has a very ___ approach; she analyses everything carefully.',['methodical','mechanical','magical','musical']],[3,'r','What do the researchers say about people who read on screens?',['They may eventually perform just as well','They always read more slowly','They never remember details','They avoid long texts'],2],[3,'r','What does "a mental map" refer to?',['A sense of where information is in a text','A drawing of the story','A list of facts','A plan for the book'],2],
+[4,'g','Hardly ___ the building when the alarm went off.',['had she entered','she had entered','did she enter','she entered']],[4,'v',"The politician's remarks were deliberately ___, leaving room for several interpretations.",['ambiguous','ambitious','ample','amicable']],[4,'g','It is high time we ___ a decision.',['made','make','will make','have made']],[4,'v','The new policy had a ___ effect on small businesses, forcing many to close.',['detrimental','detracting','determined','deterring']],[4,'g','Had it not been for your help, I ___ the deadline.',['would have missed','would miss','will miss','missed']],[4,'v','The two reports are largely ___; they reach the same conclusions.',['consistent','constant','persistent','resistant']],[4,'g','She is said ___ the author of several bestsellers.',['to be','being','to being','that is']],[4,'v',"The scandal ___ the minister's resignation.",['precipitated','preceded','proceeded','procured']],[4,'g','No sooner ___ sat down than the phone rang.',['had he','he had','did he','has he']],[4,'v',"The lawyer's argument was ___; it left no room for doubt.",['watertight','waterproof','waterlogged','waterfront']],[4,'r','What paradox does the passage describe?',['Constant availability can reduce productivity','Remote work saves time but increases commuting','Employees work less but earn more','Critics support flexibility but reject productivity'],3],[4,'r','"Erosion" is closest in meaning to...',['gradual weakening','sudden growth','complete removal','careful planning'],3]];
+const WTOP=['Describe your typical day and one thing you would like to change in it.','Talk about a place you would like to visit and explain why.','Describe a challenge you faced recently and how you handled it.'];
+let T=null;
+const lvBox=()=>$('#lvBox'),lvIdx=s=>{const m=String(s||'').toUpperCase().match(/([ABC])\s*([12])/);if(!m)return null;return m[1]==='C'?4:({A:0,B:2}[m[1]]+(+m[2]-1))};
+function lvStats(res){const st=LVS.map(()=>({n:0,c:0})),sk={g:{n:0,c:0},v:{n:0,c:0},r:{n:0,c:0}};res.forEach(r=>{st[r.l].n++;sk[r.s].n++;if(r.ok){st[r.l].c++;sk[r.s].c++}});
+ let est=-1;for(let L=0;L<5;L++)if(st[L].n>=2&&st[L].c/st[L].n>=.6)est=L;return{est:Math.max(0,est),st,sk}}
+function lvFinal(){const p=[[T.obj,2],[T.wr,1],[T.sp,1]].filter(x=>x[0]!==null&&x[0]!==undefined);return Math.round(p.reduce((a,x)=>a+x[0]*x[1],0)/p.reduce((a,x)=>a+x[1],0))}
+function lvHist(upd){const h=store.get('lvhist',[]);const e={t:new Date().toISOString(),fin:lvFinal(),obj:T.obj,wr:T.wr,sp:T.sp,n:T.res.length};if(upd&&T.hid!==null&&h[T.hid])h[T.hid]=e;else{h.push(e);T.hid=h.length-1}store.set('lvhist',h.slice(-12));if(h.length>12)T.hid=11}
+function lvIntro(){T=null;const b=lvBox();b.textContent='';b.appendChild(el('h3','','🎯 Descubra o seu nível de inglês'));
+ b.appendChild(el('p','','São 20 perguntas de gramática, vocabulário e leitura, que se ajustam ao seu desempenho (leva uns 10 minutos). No fim você recebe o nível estimado, de A1 a C1, e pode ainda melhorar a estimativa com um texto escrito e uma fala, avaliados por IA.'));
+ b.appendChild(el('p','note','Não use dicionário nem tradutor, e responda “Não sei” quando não souber, em vez de chutar. É uma estimativa para orientar os seus estudos e não vale como certificado: para isso existem exames como TOEFL, IELTS e Cambridge.'));
+ const g=el('button','btn','▶ Começar o teste');g.onclick=lvStart;b.appendChild(g);
+ const h=store.get('lvhist',[]);if(h.length){b.appendChild(sec('Seus resultados anteriores'));h.slice().reverse().forEach(e=>b.appendChild(el('div','note',new Date(e.t).toLocaleDateString('pt-BR')+' · '+LV[e.fin]+(e.wr!=null?' · escrita '+LVS[e.wr]:'')+(e.sp!=null?' · fala '+LVS[e.sp]:''))))}}
+function lvStart(){T={asked:new Set(),d:1,streak:0,res:[],N:20,obj:null,wr:null,sp:null,wd:null,sd:null,hid:null};lvNext()}
+function lvPick(){for(const o of [0,1,-1,2,-2,3,-3,4,-4]){const L=T.d+o;if(L<0||L>4)continue;const p=QB.map((q,i)=>i).filter(i=>QB[i][0]===L&&!T.asked.has(i));if(p.length)return p[Math.floor(Math.random()*p.length)]}return -1}
+function lvNext(){if(T.res.length>=T.N){lvDone();return}const i=lvPick();if(i<0){lvDone();return}T.asked.add(i);const q=QB[i],ops=shuf(q[3].map((t,k)=>({t,ok:k===0})));
+ const b=lvBox();b.textContent='';const bar=el('div','');bar.style.cssText='height:8px;border-radius:6px;background:var(--acc2);overflow:hidden';const f=el('div','');f.style.cssText='height:100%;background:var(--acc);width:'+Math.round(100*T.res.length/T.N)+'%';bar.appendChild(f);b.appendChild(bar);
+ b.appendChild(el('p','note','Pergunta '+(T.res.length+1)+' de '+T.N));if(q[4]!==undefined){const p=el('div','card',PASS[q[4]]);p.style.margin='8px 0';b.appendChild(p)}
+ const h=el('div','q');h.appendChild(el('b','',q[2]));b.appendChild(h);
+ const pick=o=>{b.querySelectorAll('.opt').forEach(x=>x.disabled=true);T.res.push({i,l:q[0],s:q[1],ok:!!(o&&o.ok),pick:o?o.t:'(não sei)'});
+  if(o&&o.ok){if(++T.streak>=2){T.d=Math.min(4,T.d+1);T.streak=0}}else{T.d=Math.max(0,T.d-1);T.streak=0}setTimeout(lvNext,250)};
+ ops.forEach(o=>{const x=el('button','opt',o.t);x.onclick=()=>pick(o);b.appendChild(x)});const k=el('button','opt','Não sei');k.style.opacity=.7;k.onclick=()=>pick(null);b.appendChild(k);
+ const c=el('button','chip','Cancelar teste');c.style.marginTop='10px';c.onclick=()=>{if(confirm('Cancelar o teste?'))lvIntro()};b.appendChild(c)}
+function lvDone(){T.obj=lvStats(T.res).est;lvHist(false);lvResult()}
+function lvResult(){const b=lvBox();b.textContent='';const S=lvStats(T.res),fin=lvFinal();
+ const bd=el('div','card');bd.style.cssText='text-align:center;padding:18px';bd.appendChild(el('div','note','Seu nível estimado'));const big=el('div','',LVS[fin]);big.style.cssText='font-size:3rem;font-weight:800;color:var(--acc)';bd.appendChild(big);bd.appendChild(el('b','',LV[fin].replace(/^\w+\s/,'')));bd.appendChild(el('p','',LVD[fin]));
+ bd.appendChild(el('div','note','Teste objetivo: '+LVS[T.obj]+' · Escrita: '+(T.wr!=null?LVS[T.wr]+' (IA)':'não feita')+' · Fala: '+(T.sp!=null?LVS[T.sp]+' (IA)':'não feita')));b.appendChild(bd);
+ b.appendChild(sec('Desempenho por nível'));LVS.forEach((n,L)=>{const x=S.st[L];if(!x.n)return;const r=el('div','note',n+': '+x.c+' de '+x.n+' certas');b.appendChild(r);const o=el('div','');o.style.cssText='height:8px;border-radius:6px;background:var(--acc2);margin:3px 0 8px;overflow:hidden';const f=el('div','');f.style.cssText='height:100%;background:var(--ok);width:'+Math.round(100*x.c/x.n)+'%';o.appendChild(f);b.appendChild(o)});
+ const nm={g:'Gramática',v:'Vocabulário',r:'Leitura'};b.appendChild(el('div','note','Por habilidade: '+['g','v','r'].filter(k=>S.sk[k].n).map(k=>nm[k]+' '+S.sk[k].c+'/'+S.sk[k].n).join(' · ')));
+ b.appendChild(el('p','note','Estimativa com '+T.res.length+' perguntas. Ela pode variar de um dia para o outro, então refaça o teste de tempos em tempos.'));
+ const row=el('div','row');row.style.marginTop='10px';const B=(l,f,cl)=>{const x=el('button','btn '+(cl||''),l);x.onclick=f;row.appendChild(x);return x};
+ B('✅ Usar este nível no app',()=>{const s=$('#level');s.value=LV[fin];s.dispatchEvent(new Event('change'));x.textContent='Nível aplicado ✓'}).id='lvUse';const x=row.firstChild;
+ if(T.wr==null)B('✍️ Adicionar escrita (IA)',lvWriteUI,'ghost');if(T.sp==null)B('🎤 Adicionar fala (IA)',lvSpeakUI,'ghost');
+ B('📋 Revisar erros',lvReview,'ghost');B('🧭 O que estudar',lvPlan,'ghost');B('🔁 Refazer',lvStart,'ghost');b.appendChild(row);b.appendChild(el('div','',''));const o=el('div','');o.id='lvOut';o.style.cssText='margin-top:10px;white-space:pre-wrap';b.appendChild(o)}
+function lvReview(){const o=$('#lvOut');o.textContent='';const w=T.res.filter(r=>!r.ok);if(!w.length){o.textContent='Você acertou tudo! 🎉';return}
+ w.forEach(r=>{const q=QB[r.i],d=el('div','card');d.style.margin='8px 0';if(q[4]!==undefined)d.appendChild(el('div','note',PASS[q[4]]));d.appendChild(el('b','',LVS[r.l]+' · '+q[2]));d.appendChild(el('div','note','Você marcou: '+r.pick));d.appendChild(el('div','','Resposta certa: '+q[3][0]));
+  const bt=el('button','chip','🧠 Explicar (IA)');bt.style.marginTop='6px';const ex=el('div','');ex.style.cssText='white-space:pre-wrap;margin-top:6px';bt.onclick=async()=>{ex.textContent='Explicando…';try{const a=await sample(`Explique em português, em até 4 linhas, por que a resposta certa é "${q[3][0]}" nesta questão de inglês${q[4]!==undefined?' (texto: '+PASS[q[4]]+')':''}: "${q[2]}". Alternativas: ${q[3].join(' / ')}. O aluno marcou "${r.pick}".`,{cache:false});ex.innerHTML=md(a.text)}catch(e){ex.textContent=(e&&e.message)||'Erro.'}};d.append(bt,ex);o.appendChild(d)})}
+async function lvPlan(){const o=$('#lvOut');o.textContent='Montando seu plano…';const S=lvStats(T.res);const info={nivelFinal:LVS[lvFinal()],objetivo:LVS[T.obj],escrita:T.wr!=null?LVS[T.wr]:null,fala:T.sp!=null?LVS[T.sp]:null,acertosPorHabilidade:S.sk,porNivel:S.st.map((x,i)=>LVS[i]+': '+x.c+'/'+x.n),escritaComentario:T.wd&&T.wd.comentario,falaComentario:T.sd&&T.sd.comentario};
+ try{const r=await sample(`Você é coach de inglês. Resultado do teste de nível de um brasileiro: ${JSON.stringify(info)}. Em português, em no máximo 150 palavras: 1) o ponto mais forte; 2) as 2 maiores lacunas; 3) um plano de 4 semanas com 3 ações práticas por semana, citando abas do app (Professor, Flashcards, Vídeo, Letra, Quiz). Seja direto.`,{cache:false,onText:({text})=>{o.innerHTML=md(text)}});o.innerHTML=md(r.text)}catch(e){o.textContent=(e&&e.message)||'Erro.'}}
+function lvEval(kind,txt){const note=kind==='fala'?' Este texto é uma transcrição automática de uma fala: ignore pontuação e possíveis erros de reconhecimento e avalie fluência (extensão e conectivos), gramática e vocabulário.':'';
+ return sample.json(`Você é avaliador do nível CEFR. Texto de um brasileiro estudando inglês (${kind}): <<<${txt}>>>.${note} Estime o nível CEFR (A1, A2, B1, B2 ou C1; use C1 se for superior). Responda SOMENTE JSON: {"nivel":"B1","forcas":["ponto forte"],"melhorar":["ponto a melhorar"],"comentario":"2 frases em português"}`,{cache:false})}
+function lvShowEval(o,r){o.textContent='';o.appendChild(el('b','','Nível estimado: '+(r.nivel||'?')));o.appendChild(el('div','note','Pontos fortes: '+(r.forcas||[]).join('; ')));o.appendChild(el('div','note','Melhorar: '+(r.melhorar||[]).join('; ')));o.appendChild(el('p','',r.comentario||''))}
+function lvWriteUI(){const b=lvBox();b.textContent='';const tp=WTOP[Math.floor(Math.random()*WTOP.length)];b.appendChild(el('h3','','✍️ Teste de escrita'));b.appendChild(el('p','',tp));
+ const ta=el('textarea','');ta.rows=8;ta.placeholder='Escreva em inglês, de 40 a 120 palavras, sem consultar nada…';b.appendChild(ta);const o=el('div','');o.style.marginTop='8px';
+ const row=el('div','row');row.style.marginTop='8px';const go=el('button','btn','Avaliar com IA'),bk=el('button','btn ghost','Voltar');row.append(go,bk);b.append(row,o);bk.onclick=lvResult;
+ go.onclick=async()=>{const t=ta.value.trim();if(t.split(/\s+/).length<25){o.textContent='Escreva pelo menos 25 palavras.';return}go.disabled=true;o.textContent='Avaliando…';
+  try{const r=await lvEval('escrita',t),i=lvIdx(r.nivel);if(i===null)throw new Error('A IA não devolveu um nível válido. Tente de novo.');T.wr=i;T.wd=r;lvHist(true);lvShowEval(o,r);const c=el('button','btn','Ver resultado final');c.onclick=lvResult;o.appendChild(c)}catch(e){o.textContent=(e&&e.message)||'Erro ao avaliar.';go.disabled=false}}}
+function lvSpeakUI(){const b=lvBox();b.textContent='';const tp=WTOP[Math.floor(Math.random()*WTOP.length)];b.appendChild(el('h3','','🎤 Teste de fala'));b.appendChild(el('p','',tp));b.appendChild(el('p','note','Use o Chrome ou o Edge e permita o microfone. Fale por 30 a 60 segundos e clique em “Terminei”. A avaliação é aproximada: o reconhecimento de voz não mede a pronúncia com precisão.'));
+ const live=el('div','card');live.style.cssText='min-height:70px;margin:8px 0';b.appendChild(live);const o=el('div','');const row=el('div','row'),go=el('button','btn','🎤 Começar a falar'),dn=el('button','btn hide','✅ Terminei'),bk=el('button','btn ghost','Voltar');row.append(go,dn,bk);b.append(row,o);bk.onclick=lvResult;let rc=null,txt='';
+ go.onclick=()=>{txt='';live.textContent='Ouvindo…';o.textContent='';rc=listenSlow(t=>{txt=t;live.textContent=t},async t=>{dn.classList.add('hide');go.classList.remove('hide');txt=t||txt;if(txt.split(/\s+/).length<15){o.textContent='Fale um pouco mais (pelo menos 15 palavras) e tente de novo.';return}o.textContent='Avaliando…';
+   try{const r=await lvEval('fala',txt),i=lvIdx(r.nivel);if(i===null)throw new Error('A IA não devolveu um nível válido. Tente de novo.');T.sp=i;T.sd=r;lvHist(true);lvShowEval(o,r);const c=el('button','btn','Ver resultado final');c.onclick=lvResult;o.appendChild(c)}catch(e){o.textContent=(e&&e.message)||'Erro ao avaliar.'}},er=>{o.textContent=er==='nosr'?'Use o Chrome ou o Edge.':(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')});
+  if(rc){go.classList.add('hide');dn.classList.remove('hide')}};dn.onclick=()=>{try{rc.stop()}catch(e){}}}
+lvIntro();
+// ===== voz do professor: melhor voz disponivel + entonacao expressiva =====
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){VOICES=[]}}
+function vScore(v){const n=v.name.toLowerCase();let s=0;if(/natural|neural|online/.test(n))s+=50;if(/premium|enhanced|siri/.test(n))s+=40;if(/\b(aria|jenny|guy|ava|andrew|emma|brian|samantha|zoe|michelle|ryan|sonia)\b/.test(n))s+=10;if(/google/.test(n))s+=15;if(/microsoft/.test(n))s+=8;if(/en-us/i.test(v.lang))s+=5;if(/espeak|compact/.test(n))s-=30;return s}
+function bestVoice(){const pref=store.get('voice','');if(pref){const v=VOICES.find(x=>x.name===pref);if(v)return v}return [...VOICES].sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+const vset=()=>Object.assign({rate:.95,pitch:1,expr:true},store.get('vset',{}));
+function sayExpressive(text,rateMul,onEnd){if(!VOICES.length)loadVoices();speechSynthesis.cancel();const cfg=vset(),voice=bestVoice();
+ const parts=(String(text).replace(/\s+/g,' ').match(/[^.!?…]+(?:[.!?…]+|$)/g)||[String(text)]).map(x=>x.trim()).filter(Boolean);
+ if(!parts.length){onEnd&&onEnd();return}
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';
+  let rate=cfg.rate*(rateMul||1),pitch=cfg.pitch;
+  if(cfg.expr){if(/\?\s*$/.test(p)){pitch*=1.08;rate*=.97}else if(/!\s*$/.test(p)){pitch*=1.12;rate*=1.04}else if(/(…|\.\.\.)\s*$/.test(p)){pitch*=.97;rate*=.92}else if(i===parts.length-1&&parts.length>1){pitch*=.96;rate*=.97}rate*=1+((i%3)-1)*.02}
+  u.rate=Math.max(.5,Math.min(1.6,rate));u.pitch=Math.max(.6,Math.min(1.6,pitch));
+  if(i===parts.length-1&&onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u)})}
+function say(t,r){try{sayExpressive(t,r?r/.95:1)}catch(e){}}
+function speakAsync(t){return new Promise(res=>{let f=false;const fin=()=>{if(!f){f=true;res()}};try{sayExpressive(t,1,fin);setTimeout(fin,Math.max(5000,String(t).length*130))}catch(e){fin()}})}
+function vcRender(){loadVoices();const s=$('#vcSel'),cur=store.get('voice','');s.textContent='';s.add(new Option('Automática (melhor voz disponível)',''));
+ [...VOICES].sort((a,b)=>vScore(b)-vScore(a)).forEach(v=>s.add(new Option(v.name+' ('+v.lang+')'+(vScore(v)>=40?' ★ natural':''),v.name)));s.value=VOICES.some(v=>v.name===cur)?cur:'';
+ const c=vset();$('#vcRate').value=c.rate;$('#vcPitch').value=c.pitch;$('#vcExpr').checked=c.expr;
+ const b=bestVoice(),nat=VOICES.some(v=>vScore(v)>=40),ua=navigator.userAgent;let tip;
+ if(!VOICES.length)tip='Nenhuma voz em inglês foi encontrada neste navegador. Tente atualizar o navegador ou o sistema.';
+ else if(nat)tip='Voz natural encontrada ✓ Voz em uso: '+(b?b.name:'')+'.';
+ else if(/Edg\//.test(ua))tip='Voz em uso: '+(b?b.name:'')+'. O Edge costuma oferecer vozes “Online (Natural)” quando há internet. Se elas não aparecem, atualize o Edge e reabra o app.';
+ else if(/Android/.test(ua))tip='Voz em uso: '+(b?b.name:'')+'. No Android a voz vem do sistema: em Configurações, procure “Saída de texto para voz”, use o mecanismo do Google e baixe uma voz em inglês de melhor qualidade. O caminho pode variar conforme o aparelho.';
+ else if(/iPhone|iPad/.test(ua))tip='Voz em uso: '+(b?b.name:'')+'. No iPhone, em Ajustes → Acessibilidade → Conteúdo falado → Vozes → Inglês, baixe uma voz “Aprimorada” ou “Premium”. Ela passa a aparecer aqui.';
+ else tip='Voz em uso: '+(b?b.name:'')+'. Este navegador só oferece vozes básicas, parecidas com a do Google Tradutor. Para ouvir vozes naturais e expressivas (como Aria, Jenny e Guy), abra o app no Microsoft Edge e instale por lá: menu ⋯ → Aplicativos → Instalar este site como um aplicativo. Os dados do Chrome não passam para o Edge, então faça um backup e importe.';
+ $('#vcNote').textContent=tip}
+$('#vcSel').onchange=e=>store.set('voice',e.target.value);
+const vcSave=()=>{store.set('vset',{rate:+$('#vcRate').value,pitch:+$('#vcPitch').value,expr:$('#vcExpr').checked})};
+['vcRate','vcPitch'].forEach(id=>$('#'+id).oninput=vcSave);$('#vcExpr').onchange=vcSave;
+$('#vcTest').onclick=()=>say('Hi! I am your English coach. How was your day? That sounds great! Tell me more about it.');
+try{speechSynthesis.onvoiceschanged=vcRender}catch(e){}
+vcRender();
+// ===== versao do aplicativo =====
+const APP_VERSION='1.1.0',APP_DATE='29/11/2026';
+const CHANGELOG=[{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
+function verRender(){$('#verInfo').textContent='Sturand The English · versão '+APP_VERSION+' ('+APP_DATE+')';const f=$('#verFoot');if(f)f.textContent=' · v'+APP_VERSION;
+ const L=$('#verLog');L.textContent='';CHANGELOG.forEach(c=>{L.appendChild(el('b','','Versão '+c.v+' · '+c.d));const u=document.createElement('ul');c.n.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.appendChild(li)});L.appendChild(u)})}
+const verCmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
+$('#verCheck').onclick=async()=>{const m=$('#verMsg');m.textContent='Verificando…';
+ try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text(),k=t.match(/APP_VERSION='(\d+\.\d+\.\d+)'/);if(!k)throw new Error('versão não encontrada');
+  const c=verCmp(k[1],APP_VERSION);m.textContent='';
+  if(c>0){m.append('Há uma versão nova: '+k[1]+'. Feche e abra o aplicativo duas vezes, ou ');const b=el('button','chip','recarregar agora');b.onclick=()=>location.reload();m.appendChild(b)}
+  else m.textContent=c===0?'Você está na versão mais recente ✓':'A versão publicada ('+k[1]+') é mais antiga que a deste aparelho.'}
+ catch(e){m.textContent='Não foi possível verificar agora. Isso só funciona quando o app está aberto pelo endereço na internet.'}};
+verRender();
+// ===== limites do Google, feedback e diario de erros (v1.1.0) =====
+function parseRetry(d,msg){try{const det=(d.error&&d.error.details)||[];for(const x of det){if(x.retryDelay){const m=String(x.retryDelay).match(/([\d.]+)s/);if(m)return Math.ceil(+m[1])}}}catch(e){}const m=String(msg||'').match(/retry in ([\d.]+)s/i);return m?Math.ceil(+m[1]):0}
+function aiShow(){const u=store.get('aiuse',{d:today(),n:0}),e=$('#aiUse');if(e)e.textContent='Pedidos de IA feitos hoje neste aparelho: '+(u.d===today()?u.n:0)}
+function aiCount(){const d=today(),u=store.get('aiuse',{d,n:0});if(u.d!==d){u.d=d;u.n=0}u.n++;store.set('aiuse',u);aiShow()}
+let qTimer=null;
+function fmtWait(s){return s>=60?Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':''):s+' s'}
+function quotaBar(msg,sec,onDone){const b=$('#quotaBar');clearInterval(qTimer);let left=sec;
+ const draw=()=>{b.textContent='';b.appendChild(el('span','',msg+(left>0?' '+fmtWait(left):'')));const x=el('button','chip','✕');x.style.marginLeft='10px';x.onclick=()=>{clearInterval(qTimer);b.classList.add('hide')};b.appendChild(x)};
+ b.classList.remove('hide');draw();if(sec>0)qTimer=setInterval(()=>{left--;if(left<=0){clearInterval(qTimer);b.classList.add('hide');onDone&&onDone()}else draw()},1000)}
+function quotaErr(wait,daily){const e=new Error(daily?'O limite DIÁRIO gratuito do Google acabou. Volte amanhã ou troque o modelo ou a chave em ⚙️ Configurações.':'O limite gratuito do Google foi atingido por agora.'+(wait?' Tente de novo em '+fmtWait(wait)+'.':' Espere cerca de 1 minuto e tente de novo.'));
+ e.quota=true;e.daily=!!daily;e.wait=wait||0;if(daily||!wait||wait>25)quotaBar(daily?'🚫 Limite diário do Google atingido.':'⏳ Limite do Google atingido. Libera em',daily?0:(wait||60));return e}
+function quotaWait(sec){return new Promise(res=>quotaBar('⏳ Limite do Google atingido. Tentando de novo em',sec,res))}
+async function callAI(messages,onText){for(let round=0;;round++){try{return await callAI1(messages,onText)}catch(e){
+ if(e&&e.quota&&!e.daily&&e.wait&&e.wait<=25&&round===0){await quotaWait(e.wait);continue}
+ if(e&&e.quota&&!e.daily&&round>0)quotaBar('⏳ O Google ainda está limitando. Libera em',e.wait||60);throw e}}}
+aiShow();
+// ----- feedback -----
+const FEEDBACK_EMAIL='',FEEDBACK_URL='';
+const ERRLOG=[];const pushErr=x=>{ERRLOG.push(String(x).slice(0,160));if(ERRLOG.length>5)ERRLOG.shift()};
+addEventListener('error',e=>pushErr((e.message||'erro')+' (linha '+(e.lineno||'?')+')'));
+addEventListener('unhandledrejection',e=>pushErr('promessa: '+((e.reason&&e.reason.message)||e.reason)));
+function fbDiag(){const tab=document.querySelector('.tab.on'),u=store.get('aiuse',{d:'',n:0}),ua=navigator.userAgent.replace(/\s+/g,' ').slice(0,150);
+ return ['Aplicativo: Sturand The English v'+APP_VERSION+' ('+APP_DATE+')','Aba atual: '+(tab?tab.dataset.t:'?')+' · Modo do professor: '+curMode(),'Nível: '+$('#level').value,'Navegador: '+ua,'Tela: '+innerWidth+'x'+innerHeight+' · Instalado como app: '+(matchMedia('(display-mode: standalone)').matches?'sim':'não')+' · Endereço: '+location.protocol+'//'+location.host,
+  'Chave de IA configurada: '+(store.get('gkey','')?'sim':'não')+' · Modelo: '+store.get('gmodel','(padrão)')+' · Pedidos de IA hoje: '+(u.d===today()?u.n:0),'Voz: '+(store.get('voice','')||'automática'),
+  'Último aviso na tela: '+(($('#chatErr')&&$('#chatErr').textContent)||'nenhum'),'Erros internos recentes: '+(ERRLOG.length?ERRLOG.join(' | '):'nenhum')].join('\n')}
+function fbMsg(){return (($('#fbText').value.trim()||'(descreva aqui o que aconteceu)')+'\n\n— Informações técnicas (não incluem suas conversas nem a sua chave) —\n'+fbDiag())}
+function fbOpen(){$('#fbBox').classList.remove('hide');$('#fbDiag').textContent=fbDiag();$('#fbMail').classList.toggle('hide',!FEEDBACK_EMAIL);$('#fbUrl').classList.toggle('hide',!FEEDBACK_URL);$('#fbHint').classList.toggle('hide',!!(FEEDBACK_EMAIL||FEEDBACK_URL))}
+$('#fbOpen').onclick=fbOpen;$('#fbLink').onclick=e=>{e.preventDefault();fbOpen()};$('#fbX').onclick=()=>$('#fbBox').classList.add('hide');
+$('#fbCopy').onclick=async()=>{const m=fbMsg();try{await navigator.clipboard.writeText(m);$('#fbOk').textContent='Mensagem copiada ✓ Agora cole na conversa com o desenvolvedor.'}catch(e){$('#fbDiag').textContent=m;$('#fbOk').textContent='Não consegui copiar sozinho: selecione e copie o texto abaixo.'}};
+$('#fbMail').onclick=()=>{location.href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent('Feedback – Sturand The English v'+APP_VERSION)+'&body='+encodeURIComponent(fbMsg().slice(0,1800))};
+$('#fbUrl').onclick=()=>window.open(FEEDBACK_URL,'_blank','noopener');
+// ----- diario de erros -----
+function errCapture(text,orig,mode){const L=store.get('errlog',[]);let n=0;const re=/❌\s*([^✅\n]+?)\s*(?:→|->|=>|➜|⟶)\s*✅\s*([^\n]+)/g;let m;const cl=x=>x.replace(/\*\*/g,'').replace(/[“”"`]/g,'').trim();
+ while((m=re.exec(String(text)))){const wrong=cl(m[1]),rest=m[2].replace(/\*\*/g,''),sp=rest.split(/\s+[—–-]\s+|\s*\(|:\s+/),right=cl(sp[0]),note=cl(rest.slice(sp[0].length).replace(/^\s*[—–:(-]+\s*/,'').replace(/\)\s*$/,''));
+  if(!wrong||!right||wrong.length>160||right.length>160||wrong.toLowerCase()===right.toLowerCase())continue;
+  const key=(wrong+'|'+right).toLowerCase(),e=L.find(x=>x.k===key);if(e){e.n++;e.t=Date.now();if(note&&!e.note)e.note=note}else L.push({k:key,wrong,right,note,mode,orig:String(orig||'').slice(0,140),t:Date.now(),n:1,done:false,card:false});n++}
+ if(n){if(L.length>500)L.splice(0,L.length-500);try{localStorage.setItem('errlog',JSON.stringify(L))}catch(e){}}}
+const errMode=k=>(MD[k]?MD[k].n:(k==='voz'?'Voz':k));
+function errRender(){const b=$('#erBox');b.textContent='';const L=store.get('errlog',[]),sv=()=>{store.set('errlog',L);errRender()};b.appendChild(el('h3','','📒 Diário de erros'));
+ if(!L.length){b.appendChild(el('p','note','Ainda não há erros registrados. Quando o professor corrigir a sua fala com ❌ → ✅ (nos modos Conversação, Correção, Role-play, Debate e na aba Voz), os erros aparecem aqui automaticamente.'));return}
+ const wk=Date.now()-7*864e5,act=L.filter(x=>!x.done);
+ b.appendChild(el('div','note',`Registrados: ${L.length} · Para estudar: ${act.length} · Nos últimos 7 dias: ${L.filter(x=>x.t>=wk).length} · Repetidos: ${L.filter(x=>x.n>1).length}`));
+ const row=el('div','row');row.style.margin='10px 0';const B=(l,f,c)=>{const x=el('button','btn '+(c||''),l);x.onclick=f;row.appendChild(x)};
+ B('🗂️ Criar flashcards dos erros',()=>{let n=0;L.forEach(e=>{if(!e.card&&!e.done){saveWord(e.right,e.note||'Forma correta (você escreveu: '+e.wrong+')',{ex:'Você escreveu: '+e.wrong,tag:'erros'});e.card=true;n++}});alert(n?n+' flashcard(s) criado(s) com a tag “erros”.':'Todos os erros já viraram flashcards.');sv()});
+ B('🎯 Praticar com flashcards de erros',()=>{document.querySelector('[data-t=vocab]').click();const s=$('#fcTagS');s.value='erros';s.dispatchEvent(new Event('change'))},'ghost');
+ B('🧠 Analisar meus padrões (IA)',async()=>{const o=$('#erAi');o.textContent='Analisando…';const top=[...act].sort((a,c)=>c.n-a.n||c.t-a.t).slice(0,40).map(e=>({errado:e.wrong,certo:e.right,vezes:e.n,nota:e.note}));
+  try{const r=await sample(`Você é meu professor de inglês. Estes são os meus erros registrados (de um brasileiro): ${JSON.stringify(top)}. Em português, em no máximo 170 palavras: 1) os 3 padrões que mais se repetem, com o nome da regra; 2) por que falantes de português costumam errar isso; 3) um plano de 5 dias com um exercício curto por dia.`,{cache:false,onText:({text})=>{o.innerHTML=md(text)}});o.innerHTML=md(r.text)}catch(e){o.textContent=(e&&e.message)||'Erro ao analisar.'}},'ghost');
+ B('🧹 Remover dominados',()=>{if(confirm('Remover do diário os erros marcados como dominados?')){const k=L.filter(x=>!x.done);L.length=0;L.push(...k);sv()}},'ghost');
+ b.appendChild(row);const ai=el('div','');ai.id='erAi';ai.style.cssText='white-space:pre-wrap;margin-bottom:10px';b.appendChild(ai);
+ const fr=el('div','row'),ms=el('select','');ms.add(new Option('Todos os modos',''));[...new Set(L.map(x=>x.mode))].forEach(k=>ms.add(new Option(errMode(k),k)));const dn=el('label','note');const ck=el('input','');ck.type='checkbox';ck.style.width='auto';dn.append(ck,' mostrar dominados');const so=el('select','');[['rec','Mais recentes'],['rep','Mais repetidos']].forEach(([v,t])=>so.add(new Option(t,v)));fr.append(ms,so,dn);b.appendChild(fr);
+ const list=el('div','');b.appendChild(list);
+ const draw=()=>{list.textContent='';let a=L.filter(x=>(!ms.value||x.mode===ms.value)&&(ck.checked||!x.done));a=so.value==='rep'?a.sort((x,y)=>y.n-x.n||y.t-x.t):a.sort((x,y)=>y.t-x.t);
+  if(!a.length)list.appendChild(el('p','note','Nada para mostrar com este filtro.'));
+  a.slice(0,120).forEach(e=>{const c=el('div','card');c.style.cssText='margin:8px 0;padding:10px'+(e.done?';opacity:.55':'');const w=el('div','','❌ '+e.wrong);w.style.color='var(--bad)';const g=el('div','','✅ '+e.right);g.style.cssText='color:var(--ok);font-weight:600';c.append(w,g);if(e.note)c.appendChild(el('div','note',e.note));
+   c.appendChild(el('div','note',errMode(e.mode)+(e.n>1?' · repetido '+e.n+'x':'')+' · '+new Date(e.t).toLocaleDateString('pt-BR')));
+   const r=el('div','row');r.style.marginTop='6px';const q=(l,f)=>{const x=el('button','chip',l);x.onclick=f;r.appendChild(x)};
+   q('🔊',()=>say(e.right));if(!e.card)q('🗂️ Flashcard',()=>{saveWord(e.right,e.note||'Forma correta (você escreveu: '+e.wrong+')',{ex:'Você escreveu: '+e.wrong,tag:'erros'});e.card=true;sv()});q(e.done?'↩️ Voltar a estudar':'✔️ Dominei',()=>{e.done=!e.done;sv()});q('🗑️',()=>{L.splice(L.indexOf(e),1);sv()});c.appendChild(r);list.appendChild(c)})};
+ [ms,so,ck].forEach(x=>x.onchange=draw);draw()}
 </script>
+
+
+
 
 
 </body>
