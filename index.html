@@ -108,6 +108,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <button class="tab" data-t="vid">🎬 Vídeo</button>
     <button class="tab" data-t="vocab">🗂️ Flashcards</button>
     <button class="tab" data-t="ex">✍️ Exercícios</button>
+    <button class="tab" data-t="hist">🕘 Histórico</button>
     <button class="tab" data-t="err">📒 Meus erros</button>
     <button class="tab" data-t="prog">📊 Progresso</button>
     <button class="tab" data-t="cfg">⚙️ Configurações</button>
@@ -135,6 +136,8 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <p class="note" id="modeTip"></p>
     <p class="note err" id="chatErr"></p><p class="note"><a href="#" id="chgKey">Trocar chave</a> · <a href="#" id="chgModel">Trocar modelo</a></p>
   </section>
+
+  <section id="histTab" class="card hide"><div id="hsBox"></div></section>
 
   <section id="errTab" class="card hide"><div id="erBox"></div></section>
 
@@ -383,7 +386,7 @@ $('#chgKey').onclick=e=>{e.preventDefault();store.set('gkey','');getKey()};
 $('#chgModel').onclick=e=>{e.preventDefault();const m=prompt('Nome do modelo Gemini (padrao: gemini-flash-latest):',store.get('gmodel','gemini-flash-latest'));if(m)store.set('gmodel',m.trim())};
 // tabs
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===e.target));
- ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='lvl'&&!T)lvIntro();if(t==='ex')exInit();if(t!=='voice')vStop();if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
+ ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','hist','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='hist')hsRender();if(t==='lvl'&&!T)lvIntro();if(t==='ex')exInit();if(t!=='voice')vStop();if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
 
 // system prompt
 
@@ -422,14 +425,16 @@ let quiz=[],qi=0,qScore=0;
 $('#qGo').onclick=async()=>{
  if(!sample)return;const b=$('#qGo');b.disabled=true;$('#qBox').innerHTML='<p class="note">Gerando quiz…</p>';
  try{const r=await sample.json(`Crie 5 perguntas de múltipla escolha sobre "${$('#qType').value}" de inglês para aluno brasileiro nível ${$('#level').value}. Varie os assuntos (use a semente ${Math.random()}). Responda SOMENTE um array JSON: [{"q":"pergunta em inglês","o":["a","b","c","d"],"a":índice_correto_0a3,"e":"explicação curta em português"}]`,{cache:false});
-  quiz=r;qi=0;qScore=0;showQ()}catch(e){$('#qBox').innerHTML='<p class="err">Não foi possível gerar o quiz.</p>'}b.disabled=false};
-function showQ(){const box=$('#qBox');if(qi>=quiz.length){box.innerHTML='';const p=document.createElement('p');p.textContent=`Resultado: ${qScore}/${quiz.length} ${qScore>=4?'🎉 Excelente!':'💪 Continue praticando!'}`;box.appendChild(p);return}
+  quiz=r;quiz.topic=$('#qType').value;quiz.logged=false;qi=0;qScore=0;showQ()}catch(e){$('#qBox').innerHTML='<p class="err">Não foi possível gerar o quiz.</p>'}b.disabled=false};
+function showQ(){const box=$('#qBox');if(qi>=quiz.length){box.innerHTML='';const p=document.createElement('p');p.textContent=`Resultado: ${qScore}/${quiz.length} ${qScore>=4?'🎉 Excelente!':'💪 Continue praticando!'}`;box.appendChild(p);
+  if(!quiz.logged){quiz.logged=true;logHist('quiz','Quiz: '+(quiz.topic||'inglês'),`${qScore}/${quiz.length} acertos`,{topic:quiz.topic||'',score:qScore,questions:quiz.map(q=>({q:q.q,o:q.o,a:q.a,e:q.e,my:q.my}))})}
+  box.appendChild(el('p','note','Salvo no 🕘 Histórico: lá você revê as perguntas e as explicações.'));return}
  const q=quiz[qi];box.innerHTML='';const h=document.createElement('div');h.className='q';h.innerHTML='<b></b>';h.firstChild.textContent=`${qi+1}/${quiz.length}  ${q.q}`;box.appendChild(h);
- q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{
+ q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{q.my=i;
   box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('ok')});
   if(i===q.a){qScore++;quizOk++;store.set('quizOk',quizOk);stats();track('right')}else{b.classList.add('bad');track('wrong',q.q.slice(0,40))}
   const ex=document.createElement('p');ex.className='note';ex.textContent=q.e;box.appendChild(ex);
-  const n=document.createElement('button');n.className='btn';n.textContent='Próxima';n.onclick=()=>{qi++;showQ()};box.appendChild(n)};box.appendChild(b)})}
+  const n=document.createElement('button');n.className='btn';n.textContent=qi+1>=quiz.length?'Ver resultado':'Próxima';n.onclick=()=>{qi++;showQ()};box.appendChild(n)};box.appendChild(b)})}
 
 // plan
 $('#pGo').onclick=async()=>{if(!sample)return;const b=$('#pBox');b.classList.remove('hide');b.textContent='Montando seu plano…';$('#pGo').disabled=true;
@@ -442,8 +447,8 @@ function hlEl(en,hl,k){const l=el('div','');const i=hl?en.toLowerCase().indexOf(
 function exLine(en,pt,hl,k){const d=el('div','');d.style.cssText='margin:6px 0 6px 10px;padding-left:10px;border-left:3px solid var(--acc)';
  const l=hlEl(en,hl,k);l.style.fontWeight='600';const b=el('button','chip','🔊');b.style.marginLeft='8px';b.onclick=()=>say(en);l.appendChild(b);d.appendChild(l);if(pt)d.appendChild(el('div','note',pt));return d}
 function sec(title){const h=el('h3','',title);h.style.cssText='margin:16px 0 6px;font-size:1rem;color:var(--acc)';return h}
-async function dissect(wArg,ctx,outEl){const w=(wArg||$('#wdIn').value).trim();const out=outEl||$('#wdOut');if(!w||!sample)return;out.textContent='Analisando a palavra…';$('#wdGo').disabled=true;
- try{const r=await sample.json(`Você é um dicionário de inglês para brasileiros, nível ${$('#level').value}. Analise a palavra "${w}" em profundidade.${ctx?` Ela apareceu nesta frase: "${ctx}". Explique no campo "context" o significado e a função dela NESTA frase (inclua gíria, contração ou sentido figurado, se houver) e, nos usos, coloque primeiro o sentido que se aplica aqui.`:""} Responda SOMENTE JSON válido, sem texto extra, neste formato: {${ctx?'"context":"significado nesta frase, em português",':''}"word":"palavra","pron":"pronúncia aproximada para brasileiros","ipa":"IPA","classes":[{"pos":"classe gramatical em português","k":"código: v, n, adj, adv, pron, prep, conj, det ou intj","pt":"tradução principal","forms":"formas (plural, tempos verbais, comparativo etc.)","uses":[{"sense":"sentido em português","ex":"frase em inglês","hl":"forma exata da palavra como aparece em ex","pt":"tradução"}]}],"collocations":[{"en":"combinação comum","pt":"tradução"}],"phrasals":[{"en":"phrasal verb ou expressão idiomática","pt":"tradução","ex":"frase exemplo"}],"syn":"sinônimos e antônimos","family":"família de palavras (substantivo, adjetivo, advérbio relacionados)","mistakes":"erros comuns de brasileiros e falsos cognatos","tip":"dica de memorização"}. Inclua de 2 a 4 sentidos/usos por classe gramatical (cada um com 1 exemplo), 5 collocations e até 4 phrasals/idioms (omita se não existirem).`,{cache:false});
+async function dissect(wArg,ctx,outEl,pre){const w=(wArg||$('#wdIn').value).trim();const out=outEl||$('#wdOut');if(!w||(!sample&&!pre))return;out.textContent='Analisando a palavra…';$('#wdGo').disabled=true;
+ try{const r=pre||await sample.json(`Você é um dicionário de inglês para brasileiros, nível ${$('#level').value}. Analise a palavra "${w}" em profundidade.${ctx?` Ela apareceu nesta frase: "${ctx}". Explique no campo "context" o significado e a função dela NESTA frase (inclua gíria, contração ou sentido figurado, se houver) e, nos usos, coloque primeiro o sentido que se aplica aqui.`:""} Responda SOMENTE JSON válido, sem texto extra, neste formato: {${ctx?'"context":"significado nesta frase, em português",':''}"word":"palavra","pron":"pronúncia aproximada para brasileiros","ipa":"IPA","classes":[{"pos":"classe gramatical em português","k":"código: v, n, adj, adv, pron, prep, conj, det ou intj","pt":"tradução principal","forms":"formas (plural, tempos verbais, comparativo etc.)","uses":[{"sense":"sentido em português","ex":"frase em inglês","hl":"forma exata da palavra como aparece em ex","pt":"tradução"}]}],"collocations":[{"en":"combinação comum","pt":"tradução"}],"phrasals":[{"en":"phrasal verb ou expressão idiomática","pt":"tradução","ex":"frase exemplo"}],"syn":"sinônimos e antônimos","family":"família de palavras (substantivo, adjetivo, advérbio relacionados)","mistakes":"erros comuns de brasileiros e falsos cognatos","tip":"dica de memorização"}. Inclua de 2 a 4 sentidos/usos por classe gramatical (cada um com 1 exemplo), 5 collocations e até 4 phrasals/idioms (omita se não existirem).`,{cache:false});
   out.textContent='';const head=el('div','');head.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px';
   const t=el('b','',r.word||w);t.style.fontSize='1.6rem';{const c0=(r.classes||[])[0];const k0=c0&&(c0.k&&POS[c0.k]?c0.k:posKey(c0.pos));if(k0)t.classList.add('pl','p-'+k0)}head.appendChild(t);
   head.appendChild(el('span','note',[r.ipa,r.pron].filter(Boolean).join('  ·  ')));
@@ -456,7 +461,7 @@ async function dissect(wArg,ctx,outEl){const w=(wArg||$('#wdIn').value).trim();c
   if((r.collocations||[]).length){out.appendChild(sec('Combinações comuns'));r.collocations.forEach(c=>out.appendChild(exLine(c.en,c.pt)))}
   if((r.phrasals||[]).length){out.appendChild(sec('Phrasal verbs e expressões'));r.phrasals.forEach(p=>{const k=el('div','',p.en+' = '+(p.pt||''));k.style.fontWeight='600';k.style.marginTop='8px';out.appendChild(k);if(p.ex)out.appendChild(exLine(p.ex,''))})}
   [['Sinônimos e antônimos',r.syn],['Família de palavras',r.family],['Cuidado com estes erros',r.mistakes],['Dica de memorização',r.tip]].forEach(([n,v])=>{if(v){out.appendChild(sec(n));out.appendChild(el('div','',v))}});
- track('dissect')}catch(e){out.textContent='';const p=el('p','err',(e&&e.message)||'Não foi possível analisar agora. Tente de novo.');out.appendChild(p)}
+ if(!pre)track('dissect');if(!pre)logHist('dis',r.word||w,ctx?'na frase: '+ctx.slice(0,70):'palavra solta',{w,ctx:ctx||'',r},'dis:'+(r.word||w).toLowerCase()+'|'+(ctx||'').slice(0,40))}catch(e){out.textContent='';const p=el('p','err',(e&&e.message)||'Não foi possível analisar agora. Tente de novo.');out.appendChild(p)}
  $('#wdGo').disabled=false}
 $('#wdGo').onclick=()=>dissect();$('#wdIn').onkeydown=e=>{if(e.key==='Enter')dissect()};
 // configuracoes
@@ -484,7 +489,7 @@ function renderLyrics(txt){const box=$('#lyText');box.textContent='';
   if(last<line.length)d.appendChild(document.createTextNode(line.slice(last)))}box.appendChild(d)})}
 function m0(w){return w.textContent.replace(/\u2019/g,"'")}
 function pickWord(span,word,line){saveHook=null;try{lp&&lp.p&&lp.p.pauseVideo()}catch(e){}if(lyEl)lyEl.classList.remove('sel');lyEl=span;span.classList.add('sel','done');lyLine=line.trim();dissect(word,lyLine,$('#lyOut'))}
-$('#lyLoad').onclick=()=>{const t=$('#lyIn').value;if(!t.trim())return;renderLyrics(t);store.set('lytext',t);lyCuesSync(t);lyDecorate();colorLyrics(t);$('#lyEdit').classList.add('hide');$('#lyView').classList.remove('hide');$('#lyOut').innerHTML='<p class="note">Clique em uma palavra do texto ao lado.</p>'};
+$('#lyLoad').onclick=()=>{const t=$('#lyIn').value;if(!t.trim())return;renderLyrics(t);store.set('lytext',t);lyCuesSync(t);lyDecorate();logLyr(t);colorLyrics(t);$('#lyEdit').classList.add('hide');$('#lyView').classList.remove('hide');$('#lyOut').innerHTML='<p class="note">Clique em uma palavra do texto ao lado.</p>'};
 $('#lyBack').onclick=()=>{$('#lyView').classList.add('hide');$('#lyEdit').classList.remove('hide');try{speechSynthesis.cancel()}catch(e){}};
 $('#lyPlay').onclick=()=>say($('#lyIn').value,.9);
 $('#lyStop').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
@@ -552,19 +557,26 @@ async function exGo(src){if(!sample)return;const box=$('#exBox');
  const hard=Object.entries(getProg().hard).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(k=>words.some(w=>w.w===k));
  let pool=(src==='hard'&&hard.length)?hard:words.map(x=>x.w);if(!pool.length){exInit();return}
  pool=shuf(pool).slice(0,8);const n=Math.max(5,Math.min(8,pool.length));ex.mode=$('#exMode').value;box.textContent='Criando exercícios…';$('#exGo').disabled=true;
- try{const r=await sample.json(`Palavras do aluno (inglês): ${JSON.stringify(pool)}. Nível ${$('#level').value}. Crie ${n} exercícios de completar lacuna. Cada um usa UMA palavra da lista (se houver poucas, repita a palavra em frases diferentes). Responda SOMENTE um array JSON: [{"w":"palavra exatamente como na lista","s":"frase em inglês com _____ no lugar da palavra","pt":"tradução da frase completa","o":["4 opções, incluindo w, com distratores plausíveis"],"h":"dica curta em português"}]`,{cache:false});
-  ex.items=r.filter(x=>x&&x.w&&x.s);ex.i=0;ex.score=0;showEx()}catch(e){box.textContent=(e&&e.message)||'Não foi possível criar os exercícios.'}$('#exGo').disabled=false}
+ try{const r=await sample.json(`Palavras do aluno (inglês): ${JSON.stringify(pool)}. Nível ${$('#level').value}. Crie ${n} exercícios de completar lacuna. Cada um usa UMA palavra da lista (se houver poucas, repita a palavra em frases diferentes). Responda SOMENTE um array JSON: [{"w":"palavra exatamente como na lista","s":"frase em inglês com _____ no lugar da palavra","pt":"tradução da frase completa","o":["4 opções, incluindo w, com distratores plausíveis"],"h":"dica curta em português","e":"explicação em português (2 a 3 frases): por que a palavra certa se encaixa nesta frase e qual regra ou uso está por trás","er":"por que as outras opções não servem (1 a 2 frases, em português)"}]`,{cache:false});
+  ex.items=r.filter(x=>x&&x.w&&x.s);ex.i=0;ex.score=0;ex.logged=false;showEx()}catch(e){box.textContent=(e&&e.message)||'Não foi possível criar os exercícios.'}$('#exGo').disabled=false}
 $('#exGo').onclick=()=>exGo('all');
+function exExplain(it){const d=el('div','card');d.style.margin='8px 0';d.appendChild(el('b','','💡 Explicação'));d.appendChild(el('div','',it.e||'(a explicação deste exercício não foi gerada; use o botão abaixo)'));
+ if(it.er)d.appendChild(el('div','note','Por que as outras opções não servem: '+it.er));
+ const bt=el('button','chip','🧠 Explicar melhor (IA)'),out=el('div','');out.style.cssText='white-space:pre-wrap;margin-top:6px';
+ bt.onclick=async()=>{if(!sample)return;out.textContent='Explicando…';try{const r=await sample(`Explique em português, de forma didática e em até 7 linhas, esta questão de inglês. Frase: "${it.s}". Resposta certa: "${it.w}". Opções: ${(it.o||[]).join(' / ')}. O aluno respondeu: "${it.my||'(em branco)'}". Diga a regra gramatical ou de uso, ${it.ok?'confirme por que a resposta dele está certa':'explique por que a resposta dele não serve'}, e dê 2 exemplos novos com tradução.`,{cache:false,onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text)}catch(e){out.textContent=(e&&e.message)||'Erro ao explicar.'}};
+ d.append(bt,out);return d}
 function showEx(){const box=$('#exBox');box.textContent='';
- if(ex.i>=ex.items.length){box.appendChild(el('p','',`Resultado: ${ex.score}/${ex.items.length} ${ex.score>=ex.items.length*.8?'🎉 Muito bem!':'💪 Repita para fixar!'}`));return}
+ if(ex.i>=ex.items.length){box.appendChild(el('p','',`Resultado: ${ex.score}/${ex.items.length} ${ex.score>=ex.items.length*.8?'🎉 Muito bem!':'💪 Repita para fixar!'}`));
+  if(!ex.logged){ex.logged=true;logHist('ex','Exercícios com minhas palavras',`${ex.score}/${ex.items.length} acertos · ${ex.mode==='mc'?'múltipla escolha':'digitando a palavra'}`,{items:ex.items.map(i=>({s:i.s,w:i.w,pt:i.pt,o:i.o,h:i.h,e:i.e,er:i.er,my:i.my,ok:!!i.ok})),mode:ex.mode,score:ex.score})}
+  box.appendChild(el('p','note','Salvo no 🕘 Histórico: lá você revê as respostas e as explicações.'));return}
  const it=ex.items[ex.i];const q=el('div','q');q.appendChild(el('b','',`${ex.i+1}/${ex.items.length}  ${it.s}`));if(it.h)q.appendChild(el('div','note','Dica: '+it.h));box.appendChild(q);
- const done=ok=>{const full=it.s.replace(/_+/,it.w);box.appendChild(el('p',ok?'':'err',(ok?'✅ Correto! ':'❌ Resposta: ')+it.w));box.appendChild(exLine(full,it.pt));
+ const done=(ok,my)=>{it.my=my;it.ok=ok;const full=it.s.replace(/_+/,it.w);box.appendChild(el('p',ok?'':'err',(ok?'✅ Correto! ':'❌ Resposta certa: ')+it.w));box.appendChild(exLine(full,it.pt,it.w));box.appendChild(exExplain(it));
   if(ok){ex.score++;track('right')}else track('wrong',it.w);
-  const nx=el('button','btn','Próxima');nx.onclick=()=>{ex.i++;showEx()};box.appendChild(nx)};
+  const nx=el('button','btn',ex.i+1>=ex.items.length?'Ver resultado':'Próxima');nx.onclick=()=>{ex.i++;showEx()};box.appendChild(nx)};
  const norm=t=>t.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g,'').trim();
- if(ex.mode==='mc'){let o=(it.o||[]).slice();if(!o.some(x=>norm(x)===norm(it.w)))o.push(it.w);shuf(o).forEach(opt=>{const b=el('button','opt',opt);b.onclick=()=>{box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(norm(x.textContent)===norm(it.w))x.classList.add('ok')});const ok=norm(opt)===norm(it.w);if(!ok)b.classList.add('bad');done(ok)};box.appendChild(b)})}
+ if(ex.mode==='mc'){let o=(it.o||[]).slice();if(!o.some(x=>norm(x)===norm(it.w)))o.push(it.w);it.o=o;shuf(o).forEach(opt=>{const b=el('button','opt',opt);b.onclick=()=>{box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(norm(x.textContent)===norm(it.w))x.classList.add('ok')});const ok=norm(opt)===norm(it.w);if(!ok)b.classList.add('bad');done(ok,opt)};box.appendChild(b)})}
  else{const row=el('div','row');const inp=el('input','');inp.placeholder='Digite a palavra que falta';inp.style.flex='1';const ck=el('button','btn','Verificar');
-  const go=()=>{if(inp.disabled||!inp.value.trim())return;inp.disabled=true;ck.disabled=true;done(norm(inp.value)===norm(it.w))};ck.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};row.append(inp,ck);box.appendChild(row);inp.focus()}}
+  const go=()=>{if(inp.disabled||!inp.value.trim())return;inp.disabled=true;ck.disabled=true;done(norm(inp.value)===norm(it.w),inp.value.trim())};ck.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};row.append(inp,ck);box.appendChild(row);inp.focus()}}
 
 // ===== conversa por voz continua =====
 let vOn=false,vRec=null,vH=[],vErr=0;
@@ -574,11 +586,11 @@ function vBubble(role,text){const d=el('div','msg '+(role==='user'?'me':'ai'));i
 async function vTurn(text,silent){if(!vOn)return;$('#vDone').classList.add('hide');clearTimeout(vTimer);vSt('🤔 O professor está pensando…');if(!silent){vBubble('user',text);track('voice');vLogData.push({role:'user',text})}vH.push({role:'user',content:text});
  let m=vH.slice(-9).map(x=>({role:x.role,content:x.content}));while(m.length&&m[0].role!=='user')m.shift();m[0]={role:'user',content:'[INSTRUÇÕES]\n'+vSys()+'\n[FIM]\n'+m[0].content};
  const bub=vBubble('assistant','…');
- try{const r=await sample(m,{cache:false,onText:({text})=>{bub.innerHTML=md(text);$('#vLog').scrollTop=1e9}});vH.push({role:'assistant',content:r.text});vLogData.push({role:'assistant',text:r.text});errCapture(r.text,text,'voz');if(vLogData.length>100)vLogData=vLogData.slice(-100);store.set('vlog',vLogData);
+ try{const r=await sample(m,{cache:false,onText:({text})=>{bub.innerHTML=md(text);$('#vLog').scrollTop=1e9}});vH.push({role:'assistant',content:r.text});vLogData.push({role:'assistant',text:r.text});errCapture(r.text,text,'voz');histVoice(silent?null:text,r.text);if(vLogData.length>100)vLogData=vLogData.slice(-100);store.set('vlog',vLogData);
   if(!vOn)return;const en=r.text.split('\n---')[0].replace(/\*\*/g,'').trim();vSt('🔊 O professor está falando…');await speakAsync(en);vListen()}
  catch(e){bub.remove();vH.pop();vSt((e&&e.message)||'Erro ao falar com a IA.');vStop()}}
 function vStop(){const was=vOn;vOn=false;clearTimeout(vTimer);$('#vDone')&&$('#vDone').classList.add('hide');try{vRec&&vRec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if($('#vGo')){$('#vGo').classList.remove('hide');$('#vStop').classList.add('hide');if(was&&!$('#vSt').textContent.startsWith('Erro')&&!$('#vSt').textContent.includes('bloqueado')&&!$('#vSt').textContent.includes('navegador'))vSt('Conversa pausada.')}}
-$('#vGo').onclick=()=>{if(!sample)return;vOn=true;vErr=0;vH=[];$('#vGo').classList.add('hide');$('#vStop').classList.remove('hide');
+$('#vGo').onclick=()=>{if(!sample)return;vOn=true;vErr=0;vH=[];vSessId='voz:'+Date.now();vSessLog=[];$('#vGo').classList.add('hide');$('#vStop').classList.remove('hide');
  vTurn('Hello! Please start the conversation with a short greeting and a simple question.',true)};
 $('#vStop').onclick=vStop;
 // ===== salvar conversas e preferencias =====
@@ -693,7 +705,7 @@ $('#aFill').onclick=()=>fcEnrich(incompl());
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#xJson').onclick=()=>dl('flashcards.json',JSON.stringify(words,null,1),'application/json');
 $('#xTsv').onclick=()=>dl('flashcards.tsv',words.map(c=>[c.w,c.m,c.ex,c.tag].map(v=>String(v||'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'),'text/tab-separated-values');
-const BK=['errlog','voice','vset','chats','mcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
+const BK=['hist','errlog','voice','vset','chats','mcfg','theme','words','prog','chatlog','vlog','lytext','lytags','level','mode','goal','msgs','quizOk','fcLimit','fcNewToday','fcAuto','fcMode'];
 $('#xBk').onclick=()=>{const o={backup:1};BK.forEach(k=>{o[k]=store.get(k,null)});dl('sturand-backup-'+today()+'.json',JSON.stringify(o),'application/json')};
 $('#xIn').onclick=()=>$('#xFile').click();
 $('#xFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const t=String(rd.result);let j=null;try{j=JSON.parse(t)}catch(x){}
@@ -745,7 +757,7 @@ function vdMore(n){const box=$('#vdText');const end=Math.min(vd.cues.length,vd.s
  vd.shown=end;$('#vdMore').classList.toggle('hide',vd.shown>=vd.cues.length)}
 function vdLoad(txt,noSave,fresh){vd={cues:parseSub(txt),shown:0,raw:txt};vdFresh=!!fresh;vdIdx=-1;vdEl=null;$('#vdText').textContent='';
  if(!vd.cues.length){$('#vdInfo').textContent='Não encontrei texto nessa legenda.';$('#vdMore').classList.add('hide');return}
- store.set('vdsub',txt);{const p=store.get('vdpt',null);if(p&&p.k===vdPtKey())Object.keys(p.a).forEach(i=>{if(vd.cues[i])vd.cues[i].pt=p.a[i]})}vdMore(150);if(vdKey&&!noSave)libSave();$('#vdInfo').textContent=vd.cues.length+' frases'+(vd.cues[0].t0===null?' (texto sem tempos: sem sincronia com o vídeo).':'. Clique no tempo para ir até a frase.')}
+ store.set('vdsub',txt);{const p=store.get('vdpt',null);if(p&&p.k===vdPtKey())Object.keys(p.a).forEach(i=>{if(vd.cues[i])vd.cues[i].pt=p.a[i]})}vdMore(150);if(vdKey&&!noSave)libSave();if(fresh)logVid(txt);$('#vdInfo').textContent=vd.cues.length+' frases'+(vd.cues[0].t0===null?' (texto sem tempos: sem sincronia com o vídeo).':'. Clique no tempo para ir até a frase.')}
 function vdSet(i){const els=$('#vdText').children;if(i===vdIdx)return;if(vdIdx>=0&&els[vdIdx])els[vdIdx].classList.remove('now');vdIdx=i;vdLive(i);if(i<0)return;if(i>=vd.shown)vdMore(i-vd.shown+30);
  const e=els[i];if(e){e.classList.add('now');if($('#vdScroll').checked){const o=$('#vdText').parentElement.parentElement;o.style.position='relative';o.scrollTo({top:e.offsetTop-o.clientHeight/2,behavior:'smooth'})}}}
 function vdSeek(i,play){const v=vP(),c=vd.cues[i];if(!c||c.t0===null)return;v.currentTime=c.t0;vdSet(i);if(play)v.play().catch(()=>{})}
@@ -895,7 +907,7 @@ async function lyTranscribe(){const msg=$('#lyYtMsg'),id=ytId($('#lyYtUrl').valu
  const key=getKey();if(!key)return;const btn=$('#lyYtTr');btn.disabled=true;lp.id=id;msg.textContent='📝 Obtendo a letra… (pode levar de 20 a 90 segundos)';
  try{const r=await ytTrChunk(id,0,0,key,'music'),L=parseTr(r.text,0);if(!L.length){msg.textContent='A IA não encontrou voz neste vídeo.';btn.disabled=false;return}
   lyCues=L.map((x,i)=>({t0:x[0],t1:L[i+1]?L[i+1][0]:x[0]+6}));const text=L.map(x=>x[1]).join('\n');
-  $('#lyIn').value=text;store.set('lytext',text);store.set('lycues',{text,id,cues:lyCues});lp.idx=-1;renderLyrics(text);lyDecorate();colorLyrics(text);
+  $('#lyIn').value=text;store.set('lytext',text);store.set('lycues',{text,id,cues:lyCues});logLyr(text);lp.idx=-1;renderLyrics(text);lyDecorate();colorLyrics(text);
   $('#lyEdit').classList.add('hide');$('#lyView').classList.remove('hide');$('#lyOut').innerHTML='<p class="note">Clique em uma palavra da letra.</p>';
   msg.textContent=`Letra pronta (${L.length} linhas) ✅ Use ▶ para ouvir: a linha que está tocando fica destacada, e você pode clicar nos tempos.`}
  catch(e){msg.textContent=(e&&e.message)||'Erro ao obter a letra.'}
@@ -1017,7 +1029,7 @@ function prefLines(c){const L={pt:'Todo texto de apoio e explicação em portugu
 function sys(){const k=curMode(),m=MD[k],c=mcfg(k),lvl=(c.lvl&&c.lvl!=='global')?c.lvl:$('#level').value;
  return `Você é o professor "Sturand The English", professor particular de inglês de um brasileiro. Nível do aluno: ${lvl}. ${m.p(c)}\nPreferências do aluno neste modo: ${prefLines(c)}`}
 function autoRead(text){const k=curMode(),m=MD[k];if(!m.say||!mcfg(k).auto)return;say(text.split('\n---')[0].replace(/\*\*/g,'').trim())}
-function chatSave(u,a){const k=curMode();errCapture(a,u,k);(chats[k]=chats[k]||[]).push({role:'user',text:u},{role:'assistant',text:a});if(chats[k].length>200)chats[k]=chats[k].slice(-200);try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}modeRender()}
+function chatSave(u,a){const k=curMode();errCapture(a,u,k);(chats[k]=chats[k]||[]).push({role:'user',text:u},{role:'assistant',text:a});if(chats[k].length>200)chats[k]=chats[k].slice(-200);try{localStorage.setItem('chats',JSON.stringify(chats))}catch(e){}modeRender();histChat(k)}
 function restoreChat(){const k=curMode(),L=chats[k]||[];$('#chat').textContent='';history=L.map(x=>({role:x.role,content:x.text}));if(!L.length)addMsg('assistant',MD[k].hi);L.forEach(x=>addMsg(x.role,x.text))}
 function fillAI(d,text){d.innerHTML=md(text);const m=MD[curMode()],en=text.split('\n---')[0].replace(/\*\*/g,'').trim(),t=document.createElement('div');t.className='tools';
  const B=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;t.appendChild(b)};
@@ -1105,7 +1117,7 @@ const lvBox=()=>$('#lvBox'),lvIdx=s=>{const m=String(s||'').toUpperCase().match(
 function lvStats(res){const st=LVS.map(()=>({n:0,c:0})),sk={g:{n:0,c:0},v:{n:0,c:0},r:{n:0,c:0}};res.forEach(r=>{st[r.l].n++;sk[r.s].n++;if(r.ok){st[r.l].c++;sk[r.s].c++}});
  let est=-1;for(let L=0;L<5;L++)if(st[L].n>=2&&st[L].c/st[L].n>=.6)est=L;return{est:Math.max(0,est),st,sk}}
 function lvFinal(){const p=[[T.obj,2],[T.wr,1],[T.sp,1]].filter(x=>x[0]!==null&&x[0]!==undefined);return Math.round(p.reduce((a,x)=>a+x[0]*x[1],0)/p.reduce((a,x)=>a+x[1],0))}
-function lvHist(upd){const h=store.get('lvhist',[]);const e={t:new Date().toISOString(),fin:lvFinal(),obj:T.obj,wr:T.wr,sp:T.sp,n:T.res.length};if(upd&&T.hid!==null&&h[T.hid])h[T.hid]=e;else{h.push(e);T.hid=h.length-1}store.set('lvhist',h.slice(-12));if(h.length>12)T.hid=11}
+function lvHist(upd){const h=store.get('lvhist',[]);const e={t:new Date().toISOString(),fin:lvFinal(),obj:T.obj,wr:T.wr,sp:T.sp,n:T.res.length};if(upd&&T.hid!==null&&h[T.hid])h[T.hid]=e;else{h.push(e);T.hid=h.length-1}store.set('lvhist',h.slice(-12));if(h.length>12)T.hid=11;lvLog()}
 function lvIntro(){T=null;const b=lvBox();b.textContent='';b.appendChild(el('h3','','🎯 Descubra o seu nível de inglês'));
  b.appendChild(el('p','','São 20 perguntas de gramática, vocabulário e leitura, que se ajustam ao seu desempenho (leva uns 10 minutos). No fim você recebe o nível estimado, de A1 a C1, e pode ainda melhorar a estimativa com um texto escrito e uma fala, avaliados por IA.'));
  b.appendChild(el('p','note','Não use dicionário nem tradutor, e responda “Não sei” quando não souber, em vez de chutar. É uma estimativa para orientar os seus estudos e não vale como certificado: para isso existem exames como TOEFL, IELTS e Cambridge.'));
@@ -1185,8 +1197,8 @@ $('#vcTest').onclick=()=>say('Hi! I am your English coach. How was your day? Tha
 try{speechSynthesis.onvoiceschanged=vcRender}catch(e){}
 vcRender();
 // ===== versao do aplicativo =====
-const APP_VERSION='1.1.0',APP_DATE='29/11/2026';
-const CHANGELOG=[{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
+const APP_VERSION='1.2.0',APP_DATE='29/11/2026';
+const CHANGELOG=[{v:'1.2.0',d:'29/11/2026',n:['Exercícios agora explicam cada questão (regra, por que a resposta certa serve e por que as outras não) e têm botão para explicar melhor com IA','Nova aba Histórico: exercícios, quizzes, testes de nível, dissecações, conversas, conversas por voz, letras e vídeos para revisitar e refazer']},{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
 function verRender(){$('#verInfo').textContent='Sturand The English · versão '+APP_VERSION+' ('+APP_DATE+')';const f=$('#verFoot');if(f)f.textContent=' · v'+APP_VERSION;
  const L=$('#verLog');L.textContent='';CHANGELOG.forEach(c=>{L.appendChild(el('b','','Versão '+c.v+' · '+c.d));const u=document.createElement('ul');c.n.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.appendChild(li)});L.appendChild(u)})}
 const verCmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
@@ -1255,6 +1267,48 @@ function errRender(){const b=$('#erBox');b.textContent='';const L=store.get('err
    const r=el('div','row');r.style.marginTop='6px';const q=(l,f)=>{const x=el('button','chip',l);x.onclick=f;r.appendChild(x)};
    q('🔊',()=>say(e.right));if(!e.card)q('🗂️ Flashcard',()=>{saveWord(e.right,e.note||'Forma correta (você escreveu: '+e.wrong+')',{ex:'Você escreveu: '+e.wrong,tag:'erros'});e.card=true;sv()});q(e.done?'↩️ Voltar a estudar':'✔️ Dominei',()=>{e.done=!e.done;sv()});q('🗑️',()=>{L.splice(L.indexOf(e),1);sv()});c.appendChild(r);list.appendChild(c)})};
  [ms,so,ck].forEach(x=>x.onchange=draw);draw()}
+// ===== historico de atividades (v1.2.0) =====
+const HT={ex:['✍️','Exercícios'],quiz:['🧠','Quiz'],lvl:['🎯','Teste de nível'],dis:['🔍','Dissecação'],chat:['💬','Conversas'],voz:['🎙️','Voz'],lyr:['🎵','Letras'],vid:['🎬','Vídeos']};
+function logHist(type,title,sum,data,id){let H=store.get('hist',[]);const e={id:id||('h'+Date.now()+Math.random().toString(36).slice(2,6)),t:Date.now(),type,title:String(title||'').slice(0,90),sum:String(sum||'').slice(0,160),data};
+ if(id){const i=H.findIndex(x=>x.id===id);if(i>=0)H.splice(i,1)}H.push(e);if(H.length>300)H=H.slice(-300);
+ for(let k=0;k<8;k++){try{localStorage.setItem('hist',JSON.stringify(H));break}catch(err){H=H.slice(Math.ceil(H.length*.2)+1)}}return e.id}
+const hHash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function histChat(k){const n=((chats[k]||[]).length/2)|0;logHist('chat','Conversa · '+MD[k].n,n+' troca(s) no total',{mode:k},'chat:'+k+':'+today())}
+let vSessId='',vSessLog=[];
+function histVoice(u,a){if(!vSessId)return;if(u)vSessLog.push({role:'user',text:u});vSessLog.push({role:'assistant',text:a});if(vSessLog.length>80)vSessLog=vSessLog.slice(-80);logHist('voz','Conversa por voz',((vSessLog.length/2)|0)+' troca(s)',{log:vSessLog},vSessId)}
+function logLyr(t){const L=t.split('\n').filter(x=>x.trim()),c=store.get('lycues',null),ok=c&&c.text===t;logHist('lyr',(L[0]||'Texto').slice(0,50),L.length+' linhas'+(ok?' · com áudio sincronizado':''),{text:t.slice(0,12000),cues:ok?c.cues:null,id:ok?c.id:''},'lyr:'+hHash(t.slice(0,300)+t.length))}
+function logVid(raw){const k=vdKey||'';const nm=k.startsWith('yt:')?'YouTube: '+k.slice(3):(k.replace(/\|\d+$/,'')||'Vídeo ou transcrição');logHist('vid',nm,vd.cues.length+' frases',{key:k,raw:raw.length<=60000?raw:null},'vid:'+hHash(k+raw.length+raw.slice(0,100)))}
+function lvLog(){const S=lvStats(T.res),fin=lvFinal();T.hhid=logHist('lvl','Teste de nível: '+LVS[fin],'Objetivo '+LVS[T.obj]+(T.wr!=null?' · escrita '+LVS[T.wr]:'')+(T.sp!=null?' · fala '+LVS[T.sp]:''),{fin,obj:T.obj,wr:T.wr,sp:T.sp,res:T.res.map(r=>({l:r.l,s:r.s,q:QB[r.i][2],c:QB[r.i][3][0],p:QB[r.i][4],pick:r.pick,ok:r.ok})),st:S.st},T.hhid)}
+let hsF='',hsQ='';
+const hsDay=t=>{const d=new Date(t),n=new Date(),y=new Date();y.setDate(n.getDate()-1);return d.toDateString()===n.toDateString()?'Hoje':d.toDateString()===y.toDateString()?'Ontem':d.toLocaleDateString('pt-BR')};
+function hsRender(){const b=$('#hsBox');b.textContent='';const H=store.get('hist',[]);b.appendChild(el('h3','','🕘 Histórico de atividades'));
+ if(!H.length){b.appendChild(el('p','note','Suas atividades aparecem aqui: exercícios, quizzes, testes de nível, dissecações, conversas, letras e vídeos. Faça uma atividade e volte para revisitá-la.'));return}
+ const pn=el('div','');pn.id='hsPanel';b.appendChild(pn);
+ const fr=el('div','row');[['','Tudo']].concat(Object.entries(HT).map(([k,v])=>[k,v[0]+' '+v[1]])).forEach(([k,l])=>{const n=k?H.filter(x=>x.type===k).length:H.length;if(k&&!n)return;const c=el('span','chip'+(hsF===k?' on':''),l+' ('+n+')');c.onclick=()=>{hsF=k;hsRender()};fr.appendChild(c)});b.appendChild(fr);
+ const list=el('div',''),draw=()=>{list.textContent='';const q=hsQ.toLowerCase(),a=H.filter(x=>(!hsF||x.type===hsF)&&(!q||(x.title+' '+x.sum).toLowerCase().includes(q))).sort((x,y)=>y.t-x.t);let last='';
+  if(!a.length)list.appendChild(el('p','note','Nada encontrado.'));
+  a.slice(0,150).forEach(e=>{const dl=hsDay(e.t);if(dl!==last){last=dl;const h=el('div','note',dl);h.style.cssText='margin-top:12px;font-weight:700';list.appendChild(h)}
+   const c=el('div','card');c.style.cssText='margin:6px 0;padding:10px';const ty=HT[e.type]||['•',e.type];c.appendChild(el('div','note',ty[0]+' '+ty[1]+' · '+new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})));c.appendChild(el('b','',e.title));if(e.sum)c.appendChild(el('div','note',e.sum));
+   const r=el('div','row');r.style.marginTop='6px';const ab=el('button','btn','Abrir');ab.onclick=()=>hsOpen(e);const rm=el('button','chip','🗑️');rm.onclick=()=>{const k=store.get('hist',[]).filter(x=>x.id!==e.id);store.set('hist',k);hsRender()};r.append(ab,rm);c.appendChild(r);list.appendChild(c)})};
+ const se=el('input','');se.placeholder='🔎 Buscar no histórico…';se.value=hsQ;se.style.margin='8px 0';se.oninput=()=>{hsQ=se.value;draw()};b.append(se,list);draw();
+ const cl=el('button','btn ghost','🧹 Limpar todo o histórico');cl.style.marginTop='12px';cl.onclick=()=>{if(confirm('Apagar todo o histórico de atividades? Isso não apaga conversas, flashcards nem progresso.')){store.set('hist',[]);hsRender()}};b.appendChild(cl)}
+function hsGo(tab){document.querySelector('[data-t='+tab+']').click()}
+function hsOpen(e){const p=$('#hsPanel'),d=e.data||{};p.textContent='';const bar=el('div','row');const x=el('button','btn ghost','✕ Fechar');x.onclick=()=>{p.textContent=''};
+ const head=el('div','card');head.style.cssText='margin:8px 0;padding:10px';head.appendChild(el('b','',(HT[e.type]||['',''])[0]+' '+e.title));head.appendChild(el('div','note',e.sum+' · '+new Date(e.t).toLocaleString('pt-BR')));p.appendChild(head);
+ if(e.type==='ex'){(d.items||[]).forEach((it,i)=>{const c=el('div','card');c.style.cssText='margin:8px 0;padding:10px';c.appendChild(el('b','',(i+1)+'. '+it.s));c.appendChild(exLine(it.s.replace(/_+/,it.w),it.pt,it.w));const r=el('div','',(it.ok?'✅ ':'❌ ')+'Sua resposta: '+(it.my||'(em branco)')+(it.ok?'':' · certa: '+it.w));r.style.color=it.ok?'var(--ok)':'var(--bad)';c.appendChild(r);c.appendChild(exExplain(it));p.appendChild(c)});
+  const rd=el('button','btn','🔁 Refazer este conjunto');rd.onclick=()=>{ex.items=(d.items||[]).map(({s,w,pt,o,h,e,er})=>({s,w,pt,o,h,e,er}));ex.i=0;ex.score=0;ex.mode=d.mode||'mc';ex.logged=false;hsGo('ex');$('#exMode').value=ex.mode;showEx()};bar.appendChild(rd)}
+ else if(e.type==='quiz'){(d.questions||[]).forEach((q,i)=>{const c=el('div','card');c.style.cssText='margin:8px 0;padding:10px';c.appendChild(el('b','',(i+1)+'. '+q.q));q.o.forEach((o,j)=>{const t=(j===q.a?'✅ ':(j===q.my?'❌ ':'• '))+o+(j===q.my?'  ← sua resposta':'');const l=el('div','',t);if(j===q.a)l.style.color='var(--ok)';else if(j===q.my)l.style.color='var(--bad)';c.appendChild(l)});if(q.e)c.appendChild(el('div','note','💡 '+q.e));p.appendChild(c)});
+  const rd=el('button','btn','🔁 Refazer este quiz');rd.onclick=()=>{quiz=(d.questions||[]).map(({q,o,a,e})=>({q,o,a,e}));quiz.topic=d.topic;quiz.logged=false;qi=0;qScore=0;hsGo('quiz');showQ()};bar.appendChild(rd)}
+ else if(e.type==='lvl'){const big=el('div','card');big.style.cssText='text-align:center;padding:14px';big.appendChild(el('div','note','Nível estimado'));const b=el('div','',LVS[d.fin]);b.style.cssText='font-size:2.4rem;font-weight:800;color:var(--acc)';big.append(b,el('div','note',LVD[d.fin]));p.appendChild(big);
+  p.appendChild(el('div','note','Desempenho: '+(d.st||[]).map((s,i)=>s.n?LVS[i]+' '+s.c+'/'+s.n:'').filter(Boolean).join(' · ')));
+  const w=(d.res||[]).filter(r=>!r.ok);p.appendChild(el('b','','Questões que você errou ('+w.length+')'));w.forEach(r=>{const c=el('div','card');c.style.cssText='margin:6px 0;padding:10px';if(r.p!==undefined)c.appendChild(el('div','note',PASS[r.p]));c.appendChild(el('div','',LVS[r.l]+' · '+r.q));c.appendChild(el('div','note','Você marcou: '+r.pick));c.appendChild(el('div','','Certa: '+r.c));p.appendChild(c)});
+  const u=el('button','btn','✅ Usar este nível no app');u.onclick=()=>{const s=$('#level');s.value=LV[d.fin];s.dispatchEvent(new Event('change'));u.textContent='Nível aplicado ✓'};bar.appendChild(u)}
+ else if(e.type==='voz'){(d.log||[]).forEach(m=>{const b=el('div','msg '+(m.role==='user'?'me':'ai'));if(m.role==='user')b.textContent=m.text;else b.innerHTML=md(m.text);b.style.margin='6px 0';p.appendChild(b)})}
+ else if(e.type==='dis'){const o=el('button','btn','🔍 Abrir a dissecação completa');o.onclick=()=>{saveHook=null;hsGo('word');$('#wdIn').value=d.w;dissect(d.w,d.ctx||undefined,$('#wdOut'),d.r)};bar.appendChild(o);p.appendChild(el('div','note',d.ctx?'Frase: '+d.ctx:'Palavra solta'))}
+ else if(e.type==='chat'){const o=el('button','btn','💬 Abrir esta conversa');o.onclick=()=>{hsGo('chat');modePick(d.mode)};bar.appendChild(o)}
+ else if(e.type==='lyr'){p.appendChild(el('pre','note',String(d.text||'').slice(0,600)+(String(d.text||'').length>600?'…':'')));const o=el('button','btn','🎵 Abrir na aba Letra / Texto');o.onclick=()=>{if(d.cues)store.set('lycues',{text:d.text,id:d.id,cues:d.cues});hsGo('lyr');$('#lyIn').value=d.text;$('#lyLoad').click()};bar.appendChild(o)}
+ else if(e.type==='vid'){const raw=d.raw||((store.get('vdlib',{})[d.key]||{}).raw);const o=el('button','btn','🎬 Abrir na aba Vídeo');o.onclick=()=>{hsGo('vid');if(raw)vdLoad(raw,true,true);else $('#vdInfo').textContent='A transcrição desta atividade não está mais salva. Carregue-a de novo.'};if(!raw)p.appendChild(el('div','note','A transcrição desta atividade era grande demais para guardar; carregue-a de novo na aba Vídeo.'));bar.appendChild(o)}
+ bar.appendChild(x);p.appendChild(bar);p.scrollIntoView&&p.scrollIntoView({behavior:'smooth',block:'start'})}
 </script>
 
 
