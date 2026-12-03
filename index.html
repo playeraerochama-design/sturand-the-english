@@ -85,6 +85,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
 #ytBox iframe{width:100%;height:100%;border:0}
 .ln.now{background:var(--acc2);border-radius:8px}.ln .ts{cursor:pointer;color:var(--acc);font-size:.78rem;margin-right:6px;border:0;background:none;padding:0}#lpBox iframe{width:100%;height:100%;border:0}
 #chatTab{--mc:var(--acc)}#chatTab .msg.ai{border-left:4px solid var(--mc)}#send{background:var(--mc);color:#fff}#modeHead{border-left:6px solid var(--mc);margin:8px 0;padding:10px 12px}#modeGrid .chip.on{border-color:var(--mc);color:var(--mc);font-weight:600}
+.sent.now{background:var(--acc2);border-radius:6px}.w.rd-ok{color:var(--ok);font-weight:700}.w.rd-miss{color:var(--bad);text-decoration:underline wavy}
 </style>
 </head>
 <body>
@@ -237,12 +238,39 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   </section>
 
   <section id="voiceTab" class="card hide">
+    <div class="row" id="vcTabs"><span class="chip on" data-p="chat">🎙️ Conversa</span><span class="chip" data-p="read">📖 Leitura graduada</span></div>
+    <div id="vcChat">
     <div class="row"><select id="vSc"><option>conversa livre do dia a dia</option><option>entrevista de emprego</option><option>viagem (aeroporto, hotel)</option><option>restaurante (eu sou o cliente)</option><option>reunião de trabalho</option></select>
     <button class="btn" id="vGo">🎙️ Iniciar conversa</button><button class="btn ghost hide" id="vStop">⏹️ Parar</button><button class="btn hide" id="vDone">✅ Terminei de falar</button><label class="note">Esperar</label><select id="vWait"><option value="2500">2,5 s de pausa</option><option value="4000">4 s de pausa</option><option value="6000">6 s de pausa</option><option value="10000">10 s de pausa</option><option value="manual">Só quando eu clicar em “Terminei”</option></select><button class="btn ghost" id="vClear">🗑️ Limpar histórico</button></div>
     <p class="note">Use o Chrome ou o Edge e permita o microfone. Fale em inglês: o professor responde em voz alta e volta a ouvir você sozinho. Prefira fones para evitar eco.</p>
     <div id="vSt" style="font-weight:600;margin:8px 0"></div>
     <div id="vLive" class="note" style="min-height:1.4em"></div>
     <div id="vLog" style="display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto"></div>
+  </div>
+    <div id="vcRead" class="hide">
+      <div id="rdSetupBox">
+        <h3 style="margin:0 0 6px">📖 Leitura graduada</h3>
+        <p class="note">Leia histórias no seu nível, com palavras clicáveis. Se quiser, leia em voz alta: o app acompanha a sua voz, mostra o que você leu certo e a IA avalia o seu desempenho e conversa com você em voz. Você controla o ritmo e pode pausar para descansar quando quiser.</p>
+        <div id="rdResume"></div>
+        <h4 style="margin:10px 0 6px">Histórias prontas (funcionam sem IA)</h4><div class="row" id="rdBuilt"></div>
+        <h4 style="margin:10px 0 6px">✨ Gerar uma história nova (IA)</h4>
+        <div class="row"><select id="rdLv"></select>
+        <select id="rdGenre"><option value="aventura">Aventura</option><option value="mistério">Mistério</option><option value="humor">Humor</option><option value="vida cotidiana">Vida cotidiana</option><option value="viagem">Viagem</option><option value="fantasia">Fantasia</option><option value="fábula com uma lição">Fábula</option><option value="ficção científica">Ficção científica</option></select>
+        <select id="rdLen"><option value="120">Curta (~120 palavras)</option><option value="220" selected>Média (~220 palavras)</option><option value="350">Longa (~350 palavras)</option></select>
+        <button class="btn" id="rdGenGo">Gerar história</button></div>
+        <p class="note" id="rdMsg"></p>
+      </div>
+      <div id="rdView" class="hide">
+        <div class="row"><b id="rdTitle" style="font-size:1.1rem"></b><button class="chip" id="rdBack">← Outras histórias</button></div>
+        <div class="row" id="rdCtlBox"></div>
+        <div class="row"><label class="note">Ritmo</label><select id="rdPace"><option value="manual">Eu decido: ouço só quando eu apertar 🎤</option><option value="auto">Contínuo: segue de frase em frase</option></select>
+        <label class="note">Esperar</label><select id="rdWait"><option value="8000">8 s de pausa</option><option value="15000">15 s de pausa</option><option value="30000">30 s de pausa</option><option value="manual">Sem limite (eu pauso)</option></select>
+        <label class="note"><input type="checkbox" id="rdSlow" style="width:auto"> voz devagar</label></div>
+        <div id="rdSt" style="font-weight:600;margin:6px 0"></div>
+        <div class="lyr"><div id="rdText"></div><div id="rdOut"><p class="note">Clique em uma palavra para ver o significado.</p></div></div>
+        <div id="rdAfter"></div>
+      </div>
+    </div>
   </section>
 
   <section id="exTab" class="card hide">
@@ -259,7 +287,8 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <div class="row"><button class="btn ghost" id="termsOpen">📄 Termos de uso e privacidade</button></div>
     <div class="row"><span class="note" id="verInfo"></span><button class="btn ghost" id="verCheck">🔄 Verificar atualização</button></div>
     <p class="note" id="verMsg"></p>
-    <div class="row"><button class="btn ghost" id="fbOpen">💬 Enviar feedback ou reportar erro</button></div>
+    <div class="row"><button class="btn ghost" id="fbOpen">💬 Enviar feedback ou reportar erro</button><button class="btn ghost" id="dgOpen">🩺 Diagnóstico do navegador</button></div>
+    <div id="dgOut" class="note"></div>
     <p class="note" id="aiUse"></p>
     <p class="note">O limite gratuito do Google varia por modelo e por conta. Quando ele acaba, o app mostra uma contagem regressiva e, se a espera for curta, tenta de novo sozinho.</p>
     <details style="margin-bottom:8px"><summary class="note" style="cursor:pointer">📝 Novidades desta versão</summary><div id="verLog" class="note" style="margin-top:6px"></div></details>
@@ -386,7 +415,7 @@ $('#chgKey').onclick=e=>{e.preventDefault();store.set('gkey','');getKey()};
 $('#chgModel').onclick=e=>{e.preventDefault();const m=prompt('Nome do modelo Gemini (padrao: gemini-flash-latest):',store.get('gmodel','gemini-flash-latest'));if(m)store.set('gmodel',m.trim())};
 // tabs
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===e.target));
- ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','hist','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='hist')hsRender();if(t==='lvl')lvOpen();if(t==='ex')exInit();if(t!=='voice')vStop();if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
+ ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','hist','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='hist')hsRender();if(t==='lvl')lvOpen();if(t==='ex')exInit();if(t!=='voice'){vStop();rdStop()}if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
 
 // system prompt
 
@@ -417,7 +446,7 @@ $('#mic').onclick=async()=>{
  if(recOn){try{dict?await dict.stop():rec&&rec.stop()}catch(e){}recOn=false;m.classList.remove('rec');return}
  try{
   if(dict){dict.onFinal(({text})=>{$('#inp').value=($('#inp').value+' '+text).trim()});dict.onState(({state})=>{if(state==='idle'){recOn=false;m.classList.remove('rec')}});await dict.start();recOn=true;m.classList.add('rec')}
-  else{const base=$('#inp').value;rec=listenSlow(t=>{$('#inp').value=(base+' '+t).trim()},()=>{recOn=false;m.classList.remove('rec')},er=>{if(er==='not-allowed'||er==='service-not-allowed'||er==='nosr'){$('#chatErr').textContent=er==='nosr'?'Use o Chrome ou o Edge para falar no microfone.':'Microfone bloqueado. Permita o microfone no navegador.'}});if(rec){recOn=true;m.classList.add('rec')}}
+  else{const base=$('#inp').value;rec=listenSlow(t=>{$('#inp').value=(base+' '+t).trim()},()=>{recOn=false;m.classList.remove('rec')},er=>{if(er==='not-allowed'||er==='service-not-allowed'||er==='nosr'){$('#chatErr').textContent=er==='nosr'?srHint():'Microfone bloqueado. Permita o microfone no navegador.'}});if(rec){recOn=true;m.classList.add('rec')}}
  }catch(e){recOn=false;m.classList.remove('rec');$('#chatErr').textContent='Microfone indisponível. Você pode digitar normalmente.'}};
 
 // quiz
@@ -547,7 +576,7 @@ function renderProg(){const b=$('#prBox');b.textContent='';const p=getProg(),t=t
 // tempo de estudo (conta so com atividade, aba visivel ou midia tocando)
 let lastInp=Date.now();['keydown','mousedown','mousemove','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastInp=Date.now()},{passive:true}));
 setInterval(()=>{let pl=false;try{pl=!vEl.paused}catch(e){}try{if(lp&&lp.p&&lp.p.getPlayerState&&lp.p.getPlayerState()===1)pl=true}catch(e){}try{if(yt&&yt.on&&yt.p&&yt.p.getPlayerState&&yt.p.getPlayerState()===1)pl=true}catch(e){}
- if(document.visibilityState==='visible'&&(Date.now()-lastInp<45000||pl)){const p=getProg(),k=today();p.days[k]=p.days[k]||{a:0};p.days[k].s=(p.days[k].s||0)+30;store.set('prog',p)}},30000);
+ if(document.visibilityState==='visible'&&(Date.now()-lastInp<45000||pl||rdActive()||(typeof vOn!=='undefined'&&vOn))){const p=getProg(),k=today();p.days[k]=p.days[k]||{a:0};p.days[k].s=(p.days[k].s||0)+30;store.set('prog',p)}},30000);
 
 // ===== exercicios com palavras salvas =====
 let ex={items:[],i:0,score:0,mode:'mc'};
@@ -795,7 +824,7 @@ $('#vdRep').onclick=()=>vdSeek(Math.max(0,vdIdx),true);
 $('#vdSaveS').onclick=()=>{const c=vd.cues[vdIdx],o=$('#vdShadOut');if(!c){o.textContent='Toque o vídeo até uma frase aparecer.';return}
  o.textContent=addMany([{w:c.text,m:c.pt||'',tag:'video',img:frame()}])?'Frase salva nos flashcards com a imagem da cena ⭐':'Essa frase já está salva.'};
 function vdShadow(){const c=vd.cues[vdIdx],o=$('#vdShadOut'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!c){o.textContent='Toque o vídeo até uma frase aparecer.';return}
- if(!SR){o.textContent='Use o Chrome ou o Edge para reconhecimento de voz.';return}try{vP().pause()}catch(e){}
+ if(!SR){o.textContent=srHint();return}try{vP().pause()}catch(e){}
  const r=new SR();r.lang='en-US';o.textContent='🎤 Fale a frase agora…';
  r.onresult=ev=>{const said=ev.results[0][0].transcript,n=x=>x.toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean),S=new Set(n(said)),R=n(c.text);let hit=0;o.textContent='';
   const row=el('div','');R.forEach(w=>{const ok=S.has(w);if(ok)hit++;const sp=el('span','',w+' ');sp.style.cssText='font-weight:600;color:var(--'+(ok?'ok':'bad')+')';row.appendChild(sp)});
@@ -1039,7 +1068,7 @@ function fillAI(d,text){d.innerHTML=md(text);const m=MD[curMode()],en=text.split
 function saveVocab(text){let n=0;text.split('\n').forEach(l=>{const m=l.match(/\*\*(.+?)\*\*\s*[—–-]\s*(.+)/);if(!m)return;const p=m[2].split(/\s+[—–-]\s+/),w=m[1].trim(),mean=(p[1]||p[0]||'').trim(),ex=p.slice(2).join(' — ').trim();if(w&&!words.some(c=>c.w.toLowerCase()===w.toLowerCase())){saveWord(w,mean,{ex,tag:'vocabulário'});n++}});alert(n?n+' item(ns) salvo(s) nos flashcards.':'Nenhum item novo encontrado para salvar.')}
 function pronSpeak(){const L=chats.pron||[],last=[...L].reverse().find(x=>x.role==='user'),target=last?last.text:'',e=$('#chatErr');
  if(!target){e.textContent='Envie primeiro a palavra ou frase que você quer treinar.';return}
- e.textContent='🎤 Fale agora: '+target;const r=listenSlow(t=>{e.textContent='🎤 '+t},t=>{if(t){e.textContent='';ask(`Pratiquei a pronúncia de "${target}". O reconhecimento de voz entendeu: "${t}". Avalie a minha pronúncia comparando com o alvo e diga o que ficou bom e o que melhorar.`)}else e.textContent='Não consegui ouvir. Tente de novo.'},er=>{e.textContent=er==='nosr'?'Use o Chrome ou o Edge para reconhecimento de voz.':(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')})}
+ e.textContent='🎤 Fale agora: '+target;const r=listenSlow(t=>{e.textContent='🎤 '+t},t=>{if(t){e.textContent='';ask(`Pratiquei a pronúncia de "${target}". O reconhecimento de voz entendeu: "${t}". Avalie a minha pronúncia comparando com o alvo e diga o que ficou bom e o que melhorar.`)}else e.textContent='Não consegui ouvir. Tente de novo.'},er=>{e.textContent=er==='nosr'?srHint():(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')})}
 function trSwap(){const o=['auto','ptEn','enPt'],c=mcfg('translate');mset('translate','dir',o[(o.indexOf(c.dir)+1)%3]);cfgRender()}
 function cfgRender(){const k=curMode(),m=MD[k],c=mcfg(k),box=$('#modeCfg');box.textContent='';$('#modeCfgT').textContent='⚙️ Ajustes de '+m.n;
  m.f.forEach(f=>{const w=el('label','note');w.style.cssText='display:flex;gap:6px;align-items:center';
@@ -1085,7 +1114,7 @@ let vTimer=null,vDone=false,vBase='',vTxt='';
 function vArm(){clearTimeout(vTimer);const w=$('#vWait').value;if(w==='manual')return;vTimer=setTimeout(vFinish,+w)}
 function vFinish(){clearTimeout(vTimer);const t=vTxt.trim();if(!t||vDone||!vOn)return;vDone=true;$('#vDone').classList.add('hide');try{vRec&&vRec.abort()}catch(e){}vErr=0;vTurn(t)}
 function vListen(){if(!vOn)return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){vSt('Seu navegador não tem reconhecimento de voz. Use o Chrome ou o Edge.');vStop();return}
+ if(!SR){vSt(srHint());vStop();return}
  vBase='';vTxt='';vDone=false;$('#vLive').textContent='';$('#vDone').classList.remove('hide');vSt('🎤 Ouvindo… pode falar com calma, eu espero você terminar.');vStart(SR)}
 function vStart(SR){if(!vOn||vDone)return;let cur='';vRec=new SR();vRec.lang='en-US';vRec.interimResults=true;vRec.continuous=true;
  vRec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';cur=t.trim();vTxt=(vBase+' '+cur).trim();$('#vLive').textContent=vTxt;vArm()};
@@ -1094,12 +1123,12 @@ function vStart(SR){if(!vOn||vDone)return;let cur='';vRec=new SR();vRec.lang='en
  try{vRec.start()}catch(e){setTimeout(()=>vStart(SR),500)}}
 $('#vWait').value=store.get('vwaitsel','4000');$('#vWait').onchange=e=>{store.set('vwaitsel',e.target.value);vArm()};
 $('#vDone').onclick=vFinish;
-function listenSlow(onLive,onDone,onErr){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onErr&&onErr('nosr');return null}
+function listenSlow(onLive,onDone,onErr,waitOverride){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onErr&&onErr('nosr');return null}
  const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=true;let txt='',tm=null,fin=false;
- const stop=()=>{try{r.stop()}catch(e){}},arm=ms=>{clearTimeout(tm);const w=store.get('vwaitsel','4000');if(w==='manual'&&!ms)return;tm=setTimeout(stop,ms||+w)};
+ const stop=()=>{try{r.stop()}catch(e){}},arm=ms=>{clearTimeout(tm);const w=waitOverride!==undefined?String(waitOverride):store.get('vwaitsel','4000');if(w==='manual'&&!ms)return;tm=setTimeout(stop,ms||+w)};
  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';txt=t.trim();onLive&&onLive(txt);arm()};
  r.onerror=e=>{onErr&&onErr(e.error)};r.onend=()=>{clearTimeout(tm);if(!fin){fin=true;onDone(txt)}};
- try{r.start();arm(10000)}catch(e){onErr&&onErr('start')}return r}
+ try{r.start();arm(waitOverride==='manual'?600000:(waitOverride?+waitOverride:10000))}catch(e){onErr&&onErr('start')}return r}
 // ===== teste de nivel (CEFR) =====
 const LV=['A1 Iniciante','A2 Básico','B1 Intermediário','B2 Intermediário superior','C1 Avançado'],LVS=['A1','A2','B1','B2','C1'];
 const LVD=['Entende e usa expressões muito básicas do dia a dia, apresenta-se e faz perguntas simples.','Comunica-se em situações simples e rotineiras e descreve o passado e planos próximos em frases curtas.','Resolve a maioria das situações de viagem, conta experiências, dá opiniões e explica planos de forma simples.','Conversa com fluência sobre muitos assuntos, entende textos complexos e se expressa com clareza e detalhes.','Usa o inglês de forma flexível em contextos profissionais e acadêmicos e entende textos longos e nuances.'];
@@ -1160,7 +1189,7 @@ function lvWriteUI(){const b=lvBox();b.textContent='';const tp=WTOP[Math.floor(M
 function lvSpeakUI(){const b=lvBox();b.textContent='';const tp=WTOP[Math.floor(Math.random()*WTOP.length)];b.appendChild(el('h3','','🎤 Teste de fala'));b.appendChild(el('p','',tp));b.appendChild(el('p','note','Use o Chrome ou o Edge e permita o microfone. Fale por 30 a 60 segundos e clique em “Terminei”. A avaliação é aproximada: o reconhecimento de voz não mede a pronúncia com precisão.'));
  const live=el('div','card');live.style.cssText='min-height:70px;margin:8px 0';b.appendChild(live);const o=el('div','');const row=el('div','row'),go=el('button','btn','🎤 Começar a falar'),dn=el('button','btn hide','✅ Terminei'),bk=el('button','btn ghost','Voltar');row.append(go,dn,bk);b.append(row,o);bk.onclick=lvResult;let rc=null,txt='';
  go.onclick=()=>{txt='';live.textContent='Ouvindo…';o.textContent='';rc=listenSlow(t=>{txt=t;live.textContent=t},async t=>{dn.classList.add('hide');go.classList.remove('hide');txt=t||txt;if(txt.split(/\s+/).length<15){o.textContent='Fale um pouco mais (pelo menos 15 palavras) e tente de novo.';return}o.textContent='Avaliando…';
-   try{const r=await lvEval('fala',txt),i=lvIdx(r.nivel);if(i===null)throw new Error('A IA não devolveu um nível válido. Tente de novo.');T.sp=i;T.sd=r;lvHist(true);lvShowEval(o,r);const c=el('button','btn','Ver resultado final');c.onclick=lvResult;o.appendChild(c)}catch(e){o.textContent=(e&&e.message)||'Erro ao avaliar.'}},er=>{o.textContent=er==='nosr'?'Use o Chrome ou o Edge.':(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')});
+   try{const r=await lvEval('fala',txt),i=lvIdx(r.nivel);if(i===null)throw new Error('A IA não devolveu um nível válido. Tente de novo.');T.sp=i;T.sd=r;lvHist(true);lvShowEval(o,r);const c=el('button','btn','Ver resultado final');c.onclick=lvResult;o.appendChild(c)}catch(e){o.textContent=(e&&e.message)||'Erro ao avaliar.'}},er=>{o.textContent=er==='nosr'?srHint():(er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'')});
   if(rc){go.classList.add('hide');dn.classList.remove('hide')}};dn.onclick=()=>{try{rc.stop()}catch(e){}}}
 lvIntro();
 // ===== voz do professor: melhor voz disponivel + entonacao expressiva =====
@@ -1197,8 +1226,8 @@ $('#vcTest').onclick=()=>say('Hi! I am your English coach. How was your day? Tha
 try{speechSynthesis.onvoiceschanged=vcRender}catch(e){}
 vcRender();
 // ===== versao do aplicativo =====
-const APP_VERSION='1.3.0',APP_DATE='30/11/2026';
-const CHANGELOG=[{v:'1.3.0',d:'30/11/2026',n:['Aba Meu nível ampliada: medidor de evolução baseado no uso (nível estimado, progresso até o próximo, ritmo e previsão)','Pilares de estudo, índice de evolução e ponto mais fraco com atalho para treinar','Nova visão Evolução e uso: gráfico do nível ao longo do tempo, horas por semana, resumo de uso e testes feitos']},{v:'1.2.0',d:'29/11/2026',n:['Exercícios agora explicam cada questão (regra, por que a resposta certa serve e por que as outras não) e têm botão para explicar melhor com IA','Nova aba Histórico: exercícios, quizzes, testes de nível, dissecações, conversas, conversas por voz, letras e vídeos para revisitar e refazer']},{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
+const APP_VERSION='1.4.1',APP_DATE='30/11/2026';
+const CHANGELOG=[{v:'1.4.1',d:'30/11/2026',n:['Diagnóstico do navegador em Configurações: mostra o que funciona e o que não funciona no navegador atual (microfone, voz, instalação) e o que fazer','Avisos de microfone específicos para cada navegador (Edge do celular, Firefox, iPhone)']},{v:'1.4.0',d:'30/11/2026',n:['Aba Voz: nova Leitura graduada com histórias prontas e histórias novas geradas pela IA no seu nível','Leia em voz alta com o microfone: o app acompanha a sua voz, marca as palavras certas e erradas e a IA avalia o seu desempenho e fala com você','Ritmo livre: pause, descanse, repita ou pule frases; o seu lugar fica guardado','Perguntas, vocabulário com flashcards e conversa por voz sobre a história']},{v:'1.3.0',d:'30/11/2026',n:['Aba Meu nível ampliada: medidor de evolução baseado no uso (nível estimado, progresso até o próximo, ritmo e previsão)','Pilares de estudo, índice de evolução e ponto mais fraco com atalho para treinar','Nova visão Evolução e uso: gráfico do nível ao longo do tempo, horas por semana, resumo de uso e testes feitos']},{v:'1.2.0',d:'29/11/2026',n:['Exercícios agora explicam cada questão (regra, por que a resposta certa serve e por que as outras não) e têm botão para explicar melhor com IA','Nova aba Histórico: exercícios, quizzes, testes de nível, dissecações, conversas, conversas por voz, letras e vídeos para revisitar e refazer']},{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
 function verRender(){$('#verInfo').textContent='Sturand The English · versão '+APP_VERSION+' ('+APP_DATE+')';const f=$('#verFoot');if(f)f.textContent=' · v'+APP_VERSION;
  const L=$('#verLog');L.textContent='';CHANGELOG.forEach(c=>{L.appendChild(el('b','','Versão '+c.v+' · '+c.d));const u=document.createElement('ul');c.n.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.appendChild(li)});L.appendChild(u)})}
 const verCmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
@@ -1232,7 +1261,7 @@ addEventListener('error',e=>pushErr((e.message||'erro')+' (linha '+(e.lineno||'?
 addEventListener('unhandledrejection',e=>pushErr('promessa: '+((e.reason&&e.reason.message)||e.reason)));
 function fbDiag(){const tab=document.querySelector('.tab.on'),u=store.get('aiuse',{d:'',n:0}),ua=navigator.userAgent.replace(/\s+/g,' ').slice(0,150);
  return ['Aplicativo: Sturand The English v'+APP_VERSION+' ('+APP_DATE+')','Aba atual: '+(tab?tab.dataset.t:'?')+' · Modo do professor: '+curMode(),'Nível: '+$('#level').value,'Navegador: '+ua,'Tela: '+innerWidth+'x'+innerHeight+' · Instalado como app: '+(matchMedia('(display-mode: standalone)').matches?'sim':'não')+' · Endereço: '+location.protocol+'//'+location.host,
-  'Chave de IA configurada: '+(store.get('gkey','')?'sim':'não')+' · Modelo: '+store.get('gmodel','(padrão)')+' · Pedidos de IA hoje: '+(u.d===today()?u.n:0),'Voz: '+(store.get('voice','')||'automática'),
+  'Chave de IA configurada: '+(store.get('gkey','')?'sim':'não')+' · Modelo: '+store.get('gmodel','(padrão)')+' · Pedidos de IA hoje: '+(u.d===today()?u.n:0),'Voz: '+(store.get('voice','')||'automática')+' · Reconhecimento de voz: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'sim':'não')+' · Vozes em inglês: '+(typeof VOICES!=='undefined'?VOICES.length:'?'),
   'Último aviso na tela: '+(($('#chatErr')&&$('#chatErr').textContent)||'nenhum'),'Erros internos recentes: '+(ERRLOG.length?ERRLOG.join(' | '):'nenhum')].join('\n')}
 function fbMsg(){return (($('#fbText').value.trim()||'(descreva aqui o que aconteceu)')+'\n\n— Informações técnicas (não incluem suas conversas nem a sua chave) —\n'+fbDiag())}
 function fbOpen(){$('#fbBox').classList.remove('hide');$('#fbDiag').textContent=fbDiag();$('#fbMail').classList.toggle('hide',!FEEDBACK_EMAIL);$('#fbUrl').classList.toggle('hide',!FEEDBACK_URL);$('#fbHint').classList.toggle('hide',!!(FEEDBACK_EMAIL||FEEDBACK_URL))}
@@ -1305,6 +1334,7 @@ function hsOpen(e){const p=$('#hsPanel'),d=e.data||{};p.textContent='';const bar
   const u=el('button','btn','✅ Usar este nível no app');u.onclick=()=>{const s=$('#level');s.value=LV[d.fin];s.dispatchEvent(new Event('change'));u.textContent='Nível aplicado ✓'};bar.appendChild(u)}
  else if(e.type==='voz'){(d.log||[]).forEach(m=>{const b=el('div','msg '+(m.role==='user'?'me':'ai'));if(m.role==='user')b.textContent=m.text;else b.innerHTML=md(m.text);b.style.margin='6px 0';p.appendChild(b)})}
  else if(e.type==='dis'){const o=el('button','btn','🔍 Abrir a dissecação completa');o.onclick=()=>{saveHook=null;hsGo('word');$('#wdIn').value=d.w;dissect(d.w,d.ctx||undefined,$('#wdOut'),d.r)};bar.appendChild(o);p.appendChild(el('div','note',d.ctx?'Frase: '+d.ctx:'Palavra solta'))}
+ else if(e.type==='lei'){p.appendChild(el('div','note',d.resumo||''));const o=el('button','btn','📖 Ler de novo');o.onclick=()=>{hsGo('voice');vzPane('read');rdOpen(d.story)};bar.appendChild(o)}
  else if(e.type==='chat'){const o=el('button','btn','💬 Abrir esta conversa');o.onclick=()=>{hsGo('chat');modePick(d.mode)};bar.appendChild(o)}
  else if(e.type==='lyr'){p.appendChild(el('pre','note',String(d.text||'').slice(0,600)+(String(d.text||'').length>600?'…':'')));const o=el('button','btn','🎵 Abrir na aba Letra / Texto');o.onclick=()=>{if(d.cues)store.set('lycues',{text:d.text,id:d.id,cues:d.cues});hsGo('lyr');$('#lyIn').value=d.text;$('#lyLoad').click()};bar.appendChild(o)}
  else if(e.type==='vid'){const raw=d.raw||((store.get('vdlib',{})[d.key]||{}).raw);const o=el('button','btn','🎬 Abrir na aba Vídeo');o.onclick=()=>{hsGo('vid');if(raw)vdLoad(raw,true,true);else $('#vdInfo').textContent='A transcrição desta atividade não está mais salva. Carregue-a de novo.'};if(!raw)p.appendChild(el('div','note','A transcrição desta atividade era grande demais para guardar; carregue-a de novo na aba Vídeo.'));bar.appendChild(o)}
@@ -1320,7 +1350,7 @@ function lbPillars(p,from,len,H){const o={conv:0,fala:0,escr:0,voc:0,prat:0,leit
  for(let i=from;i<from+len;i++){const x=p.days[dk(i)];if(!x)continue;if(x.a>0)o.days++;const m=x.m;
   if(m){o.conv+=sum(m,['talk','role','debate','translate']);o.fala+=sum(m,['pron']);o.escr+=sum(m,['write','correct']);o.voc+=sum(m,['vocab','idioms']);o.prat+=sum(m,['explain','sentence'])}else o.conv+=x.msg||0;
   o.fala+=x.voice||0;o.voc+=(x.word||0)+(x.dissect||0);o.prat+=(x.right||0)+(x.wrong||0);o.right+=x.right||0;o.wrong+=x.wrong||0;o.em+=dayEm(x)/60;o.min+=(x.s||0)/60}
- const a=dk(from+len-1),b=dk(from);H.forEach(e=>{if(e.type!=='lyr'&&e.type!=='vid')return;const k=fmt(new Date(e.t));if(k>=a&&k<=b)o.leit++});return o}
+ const a=dk(from+len-1),b=dk(from);H.forEach(e=>{if(e.type!=='lyr'&&e.type!=='vid'&&e.type!=='lei')return;const k=fmt(new Date(e.t));if(k>=a&&k<=b)o.leit++});return o}
 const LBT={conv:60,fala:40,escr:10,voc:80,prat:250,leit:8};
 const LBN={conv:['💬','Conversação'],fala:['🎙️','Fala'],escr:['📝','Escrita'],voc:['📚','Vocabulário'],prat:['✍️','Gramática e prática'],leit:['🎬','Leitura e escuta']};
 function lbIndex(o){const sc=Object.keys(LBT).map(k=>Math.min(100,100*o[k]/LBT[k])),n=o.right+o.wrong,acc=n>=5?o.right/n:.7;
@@ -1375,7 +1405,127 @@ function lbEvo(){const b=$('#lvBox');b.textContent='';const M=lbModel();b.append
  b.appendChild(el('div','note',`Desde o primeiro uso: ${M.total.toFixed(1)} h efetivas · ${allMsgs} mensagens · ${allVoice} falas · ${allDis} dissecações · ${words.length} palavras salvas.`));
  b.appendChild(sec('Seus testes de nível'));if(!M.tests.length)b.appendChild(el('p','note','Você ainda não fez o teste de nível.'));
  M.tests.slice().reverse().forEach(e=>b.appendChild(el('div','note',new Date(e.t).toLocaleDateString('pt-BR')+' · '+LVS[e.fin]+' (objetivo '+LVS[e.obj]+(e.wr!=null?', escrita '+LVS[e.wr]:'')+(e.sp!=null?', fala '+LVS[e.sp]:'')+')')))}
+// ===== leitura graduada (aba Voz) =====
+const RDS=[
+{id:'umbrella',lv:'A2',title:'The Lost Umbrella',paras:["Tom is walking to work when it starts to rain. He looks for his umbrella, but it is not in his bag. \"Oh no!\" he says. He remembers that he left it on the bus yesterday.","A young woman sees him and smiles. \"You can share mine,\" she says. They walk together to the next street. Tom thanks her and asks for her name. \"I am Clara,\" she says.","The next morning, Tom brings a small gift to the bus stop. It is a bright yellow umbrella. Clara laughs, and now they walk to work together every day."],
+ vocab:[{w:'umbrella',m:'guarda-chuva',ex:'He looks for his umbrella.'},{w:'share',m:'dividir, compartilhar',ex:'You can share mine.'},{w:'remember',m:'lembrar',ex:'He remembers that he left it on the bus.'},{w:'gift',m:'presente',ex:'Tom brings a small gift.'},{w:'bright',m:'vivo, brilhante',ex:'It is a bright yellow umbrella.'}],
+ qs:[{q:'Where did Tom leave his umbrella?',o:['On the bus','At home','At work','In a shop'],a:0,e:'O texto diz que ele deixou o guarda-chuva no ônibus no dia anterior.'},{q:'What does Clara say to Tom?',o:['You can share mine','Please go away','Take the bus','I do not know you'],a:0,e:'Ela oferece dividir o guarda-chuva dela.'},{q:'What gift does Tom bring?',o:['A yellow umbrella','Some flowers','A book','A cake'],a:0,e:'Ele leva um guarda-chuva amarelo brilhante.'}]},
+{id:'train',lv:'B1',title:'The Night Train',paras:["Mia missed the last bus, so she waited at the old station. The platform was empty and the clock was broken. Suddenly she heard a quiet voice behind her.","\"The night train does not stop here anymore,\" said an old man with a lantern. \"But if you really need it, you can wave this light.\" Mia was nervous, yet she took the lantern.","When the train appeared out of the fog, she waved it as high as she could. The doors opened with a soft sound. Inside, every seat was empty except one, where a small dog was sleeping. Mia sat beside him and, for the first time that day, felt calm."],
+ vocab:[{w:'platform',m:'plataforma',ex:'The platform was empty.'},{w:'lantern',m:'lanterna',ex:'An old man with a lantern.'},{w:'fog',m:'neblina',ex:'The train appeared out of the fog.'},{w:'nervous',m:'nervoso(a)',ex:'Mia was nervous.'},{w:'calm',m:'calmo(a)',ex:'She felt calm.'}],
+ qs:[{q:'Why was Mia at the station?',o:['She missed the last bus','She worked there','She was meeting a friend','She lost her phone'],a:0,e:'Ela perdeu o último ônibus e esperou na estação.'},{q:'What did the old man give her?',o:['A lantern','A ticket','A map','A coat'],a:0,e:'Ele entregou uma lanterna para ela acenar ao trem.'},{q:'How did Mia feel at the end?',o:['Calm','Angry','Bored','Sad'],a:0,e:'A última frase diz que ela se sentiu calma.'}]},
+{id:'bottle',lv:'B2',title:'The Message in the Bottle',paras:["Every summer, Daniel walked along the same quiet beach to clear his mind. This year, something shiny caught his eye between two rocks: a green bottle with a rolled paper inside. He hesitated before opening it, as if the message might change his plans.","The handwriting was neat but faded: \"If you find this, please send a postcard to the lighthouse keeper in Brenton. He deserves to know that someone is still listening.\"","Daniel laughed at first, then felt a strange sense of duty. The next morning he bought a postcard of the harbour and wrote three simple words on it. Weeks later, an unexpected reply arrived, and Daniel realised that some small gestures travel much further than we imagine."],
+ vocab:[{w:'shiny',m:'brilhante',ex:'Something shiny caught his eye.'},{w:'hesitate',m:'hesitar',ex:'He hesitated before opening it.'},{w:'faded',m:'desbotado, apagado',ex:'The handwriting was neat but faded.'},{w:'deserve',m:'merecer',ex:'He deserves to know.'},{w:'duty',m:'dever, obrigação',ex:'A strange sense of duty.'},{w:'gesture',m:'gesto',ex:'Small gestures travel much further.'}],
+ qs:[{q:'Where did Daniel find the bottle?',o:['Between two rocks on the beach','In the sea','On a boat','In a café'],a:0,e:'Algo brilhante chamou a atenção dele entre duas rochas.'},{q:'What did the message ask him to do?',o:['Send a postcard to a lighthouse keeper','Throw the bottle back','Visit a lighthouse','Call the police'],a:0,e:'O bilhete pedia um cartão-postal para o faroleiro de Brenton.'},{q:'What does the last sentence suggest?',o:['Small gestures can have a big impact','Postcards are expensive','Daniel was lonely','The reply was a mistake'],a:0,e:'A ideia final é que pequenos gestos viajam longe.'}]}];
+let RD=null;
+const rdNorm=w=>String(w).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,'');
+function rdLev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function rdSame(h,t){h=rdNorm(h);t=rdNorm(t);if(!h||!t)return false;if(h===t)return true;if(t.length>=5&&rdLev(h,t)<=1)return true;if(t.length>=8&&rdLev(h,t)<=2)return true;return false}
+function rdAlign(tok,heard,pos0,st0){const st=st0.slice();let pos=pos0;for(const h of heard){let f=-1;for(let k=pos;k<Math.min(tok.length,pos+4);k++){if(rdSame(h,tok[k])){f=k;break}}if(f>=0){for(let k=pos;k<f;k++)if(!st[k])st[k]=2;st[f]=1;pos=f+1}}return{st,pos}}
+const rdActive=()=>!!(RD&&RD.listening&&!RD.paused);
+const rdSt=t=>{const e=$('#rdSt');if(e)e.textContent=t};
+function vzPane(p){['chat','read'].forEach(k=>$('#vc'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!==p));document.querySelectorAll('#vcTabs .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===p));if(p==='read'){rdSetup()}else{rdStop();}}
+document.querySelectorAll('#vcTabs .chip').forEach(c=>c.onclick=()=>{if(c.dataset.p==='chat'&&typeof vStop==='function'){}vzPane(c.dataset.p)});
+function rdSetup(){const lvI=Math.max(0,LV.indexOf($('#level').value));const bt=$('#rdBuilt');bt.textContent='';
+ RDS.forEach(s=>{const b=el('button','btn ghost',s.lv+' · '+s.title);b.onclick=()=>rdOpen(s);bt.appendChild(b)});
+ const lv=$('#rdLv');if(!lv.options.length){LVS.forEach((n,i)=>lv.add(new Option(n+' – '+LV[i].replace(/^\w+\s/,''),n)))}lv.value=LVS[lvI];
+ const cur=store.get('rdcur',null),rc=$('#rdResume');rc.textContent='';
+ if(cur&&cur.story){const c=el('div','card');c.style.cssText='margin:8px 0;padding:10px';c.appendChild(el('b','','📌 Continuar de onde parei'));c.appendChild(el('div','note',cur.story.title+' · frase '+(cur.i+1)+' de '+cur.n));const g=el('button','btn','▶ Continuar leitura');g.onclick=()=>rdOpen(cur.story,cur.i,cur.res);const x=el('button','chip','Descartar');x.style.marginLeft='8px';x.onclick=()=>{store.set('rdcur',null);rdSetup()};c.append(g,x);rc.appendChild(c)}
+ if(RD&&!$('#rdView').classList.contains('hide')){}else{$('#rdSetupBox').classList.remove('hide');$('#rdView').classList.add('hide')}}
+async function rdGen(){const m=$('#rdMsg');if(!sample)return;const lvl=$('#rdLv').value,g=$('#rdGenre').value,n=$('#rdLen').value;m.textContent='✨ Criando a história… (pode levar alguns segundos)';$('#rdGenGo').disabled=true;
+ try{const r=await sample.json(`Escreva uma história curta e envolvente em inglês, nível ${lvl} (CEFR), gênero: ${g}, com cerca de ${n} palavras, boa para leitura em voz alta: frases claras (no máximo 18 palavras), vocabulário do nível, diálogos curtos quando fizer sentido e um final satisfatório. A história deve ser original. Responda SOMENTE JSON: {"titulo":"título","paragrafos":["parágrafo 1","parágrafo 2"],"vocab":[{"w":"palavra","m":"tradução em português","ex":"trecho da história com a palavra"}],"perguntas":[{"q":"pergunta de compreensão em inglês","o":["4 opções"],"a":0,"e":"explicação curta em português"}]}. Traga de 6 a 8 itens em vocab e 4 perguntas.`,{cache:false});
+  if(!r||!Array.isArray(r.paragrafos)||!r.paragrafos.length)throw new Error('A IA não devolveu uma história válida. Tente de novo.');
+  rdOpen({id:'ia'+Date.now(),lv:lvl,title:r.titulo||'Story',paras:r.paragrafos.map(String),vocab:(r.vocab||[]).filter(x=>x&&x.w),qs:(r.perguntas||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>1)});m.textContent=''}
+ catch(e){m.textContent=(e&&e.message)||'Erro ao gerar a história.'}$('#rdGenGo').disabled=false}
+function rdOpen(st,i0,res0){rdStop();$('#rdSetupBox').classList.add('hide');$('#rdView').classList.remove('hide');$('#rdAfter').textContent='';$('#rdOut').innerHTML='<p class="note">Clique em uma palavra para ver o significado. As palavras ficam verdes quando você as lê certo e vermelhas quando erra ou pula.</p>';
+ RD={story:st,sents:[],i:0,listening:false,paused:true,rec:null,tts:false,fin:false,res:[]};$('#rdTitle').textContent=st.title+' · '+(st.lv||'');const box=$('#rdText');box.textContent='';
+ st.paras.forEach(p=>{const pe=document.createElement('p');pe.style.cssText='margin:0 0 12px;line-height:2.1;font-size:1.08rem';const ss=(String(p).match(/[^.!?]+[.!?]+["”’']*\s*|[^.!?]+$/g)||[String(p)]).map(x=>x.trim()).filter(Boolean);
+  ss.forEach(t=>{const sp=document.createElement('span');sp.className='sent';fillWords(sp,t,rdPick);const ws=[...sp.querySelectorAll('.w')];if(!ws.length)return;pe.appendChild(sp);pe.appendChild(document.createTextNode(' '));RD.sents.push({text:t,el:sp,ws,tok:ws.map(w=>w.textContent),st:new Array(ws.length).fill(0),pos:0,first:null,heard:''})});box.appendChild(pe)});
+ if(i0){RD.i=Math.min(i0,RD.sents.length-1);(res0||[]).forEach((r,k)=>{if(r&&RD.sents[k]){RD.res[k]=r;const s=RD.sents[k];s.st=s.tok.map((w,j)=>r.miss&&r.miss.map(rdNorm).includes(rdNorm(w))?(r.skip?3:2):1);s.pos=s.tok.length;rdPaint(s)}})}
+ rdCtl();rdMark();rdUi();rdSt(i0?'Retomando de onde você parou. Respire e clique em 🎤 quando quiser.':'Pronto! Leia no seu tempo. Clique em 🎤 para ler a primeira frase, ou em 🔊 para ouvir antes.')}
+function rdPaint(s){s.ws.forEach((w,k)=>{w.classList.toggle('rd-ok',s.st[k]===1);w.classList.toggle('rd-miss',s.st[k]===2||s.st[k]===3)})}
+function rdMark(){RD.sents.forEach((s,k)=>s.el.classList.toggle('now',k===RD.i));const s=RD.sents[RD.i],o=$('#rdText').parentElement;if(s){o.style.position='relative';o.scrollTo({top:s.el.offsetTop-o.clientHeight/3,behavior:'smooth'})}}
+function rdCtl(){const c=$('#rdCtlBox');c.textContent='';const B=(id,l,f,cl)=>{const b=el('button','btn '+(cl||''),l);b.id=id;b.onclick=f;c.appendChild(b)};
+ B('rdMic','🎤 Ler esta frase',rdMic);B('rdPause','⏸ Pausar',rdPauseTog,'ghost');B('rdRep','🔁 Repetir',rdRepeat,'ghost');B('rdSkip','⏭ Pular',()=>rdSent(true),'ghost');B('rdHear','🔊 Ouvir a frase',()=>rdHear(RD.i),'ghost');B('rdHearAll','🔊 Ouvir a história',rdHearAll,'ghost');B('rdEnd','🏁 Encerrar e ver desempenho',rdFinish,'ghost')}
+function rdUi(){if(!RD)return;const n=RD.sents.length;const t=(id,x)=>{const e=document.getElementById(id);if(e)e.textContent=x};
+ t('rdMic',RD.listening?'⏹ Parar de ouvir':'🎤 Ler a frase '+(RD.i+1)+' de '+n);t('rdPause',RD.paused?'▶ Continuar':'⏸ Pausar');t('rdHearAll',RD.tts?'⏹ Parar a voz':'🔊 Ouvir a história')}
+function rdStopRec(fin){if(!RD)return;RD.fin=!!fin;try{RD.rec&&RD.rec.stop()}catch(e){}}
+function rdStop(){if(!RD)return;RD.tts=false;RD.paused=true;RD.fin=false;try{RD.rec&&RD.rec.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}RD.listening=false;rdUi()}
+function rdMic(){if(!RD)return;if(RD.listening){rdStopRec();return}RD.paused=false;RD.tts=false;try{speechSynthesis.cancel()}catch(e){}rdListen()}
+function rdListen(){const s=RD.sents[RD.i];if(!s)return;const base=s.st.slice(),pos0=s.pos,w=$('#rdWait').value;RD.listening=true;RD.paused=false;rdUi();rdSt('🎤 Ouvindo… leia a frase em voz alta, no seu tempo.');
+ RD.rec=listenSlow(txt=>{if(!s.first)s.first=Date.now();s.heard=txt;const al=rdAlign(s.tok,txt.split(/\s+/).filter(Boolean),pos0,base);s.st=al.st;s.pos=al.pos;rdPaint(s);if(al.pos>=s.tok.length)rdStopRec(true)},
+  ()=>{if(!RD)return;RD.listening=false;rdUi();if(RD.fin){RD.fin=false;rdSent(false)}else if(RD.paused)rdSt('⏸ Pausado. Respire e continue quando quiser.');else rdSt('Parei de ouvir. Clique em 🎤 para continuar esta frase, ⏭ para pular ou 🔁 para repetir.')},
+  er=>{if(!RD)return;RD.listening=false;rdUi();rdSt(er==='nosr'?srHint():er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':'Não consegui ouvir. Tente de novo.')},w)}
+function rdSent(skip){const s=RD.sents[RD.i];if(!s)return;if(RD.listening){RD.fin=false;try{RD.rec.stop()}catch(e){}RD.listening=false}
+ for(let k=0;k<s.tok.length;k++)if(!s.st[k])s.st[k]=skip?3:2;rdPaint(s);const ok=s.st.filter(x=>x===1).length,ms=s.first?Date.now()-s.first:0;
+ RD.res[RD.i]={words:s.tok.length,ok,skip:!!skip,ms,heard:s.heard,miss:s.tok.filter((w,k)=>s.st[k]!==1),text:s.text};if(!skip)track('voice');
+ if(RD.i>=RD.sents.length-1){rdFinish();return}RD.i++;rdMark();rdUi();
+ store.set('rdcur',{story:RD.story,i:RD.i,n:RD.sents.length,res:RD.res});
+ if($('#rdPace').value==='auto'&&!skip&&!RD.paused){rdSt('✅ Muito bem! Próxima frase…');setTimeout(()=>{if(RD&&!RD.paused&&!RD.listening)rdListen()},900)}else rdSt(skip?'Frase pulada. Quando quiser, clique em 🎤 para a próxima.':'✅ Frase lida! Quando estiver pronto, clique em 🎤 para a próxima.')}
+function rdPauseTog(){if(!RD)return;if(RD.paused){RD.paused=false;rdUi();if($('#rdPace').value==='auto')rdListen();else rdSt('Pronto para continuar: clique em 🎤 quando quiser.')}
+ else{RD.paused=true;RD.tts=false;try{speechSynthesis.cancel()}catch(e){}if(RD.listening){try{RD.rec.stop()}catch(e){}}rdUi();rdSt('⏸ Pausado. Respire, descanse e volte quando estiver pronto: o seu lugar fica guardado.');store.set('rdcur',{story:RD.story,i:RD.i,n:RD.sents.length,res:RD.res})}}
+function rdRepeat(){if(!RD)return;rdStopRec();const s=RD.sents[RD.i];s.st.fill(0);s.pos=0;s.first=null;s.heard='';rdPaint(s);delete RD.res[RD.i];rdSt('Vamos de novo. Clique em 🎤 quando estiver pronto.');if($('#rdPace').value==='auto'&&!RD.paused)setTimeout(rdListen,300)}
+function rdHear(i){if(!RD)return;rdStopRec();RD.tts=false;RD.i=i;rdMark();say(RD.sents[i].text,$('#rdSlow').checked?.7:undefined);rdSt('🔊 Ouça com atenção e depois clique em 🎤 para ler.')}
+async function rdHearAll(){if(!RD)return;if(RD.tts){RD.tts=false;try{speechSynthesis.cancel()}catch(e){}rdUi();return}rdStopRec();RD.paused=false;RD.tts=true;rdUi();const save=RD.i;let done=true;
+ for(let i=RD.i;i<RD.sents.length;i++){if(!RD.tts){done=false;break}RD.i=i;rdMark();rdSt('🔊 Ouvindo a história…');const t=RD.sents[i].text;await new Promise(res=>{let f=false;const fin=()=>{if(!f){f=true;res()}};sayExpressive(t,$('#rdSlow').checked?.7:1,fin);setTimeout(fin,Math.max(4000,t.length*140))})}
+ if(!RD)return;RD.tts=false;if(done){RD.i=save;rdMark();rdSt('Fim da leitura em voz alta. Agora é a sua vez: clique em 🎤 quando quiser.')}rdUi()}
+function rdPick(w,word,line){if(RD){rdStopRec();RD.paused=true;RD.tts=false;try{speechSynthesis.cancel()}catch(e){}rdUi();rdSt('⏸ Pausado para ver a palavra. Clique em 🎤 para continuar.')}saveHook={tag:'história'};dissect(word,line,$('#rdOut'))}
+function rdStats(){const R=RD.res.filter(Boolean),read=R.filter(r=>!r.skip),words=read.reduce((a,r)=>a+r.words,0),ok=read.reduce((a,r)=>a+r.ok,0),ms=read.reduce((a,r)=>a+(r.ms||0),0),miss={};R.forEach(r=>{if(!r.skip)r.miss.forEach(w=>{const k=rdNorm(w);if(k)miss[k]=(miss[k]||0)+1})});
+ return{R,read,words,ok,acc:words?Math.round(100*ok/words):0,wpm:ms>3000?Math.round(ok/(ms/60000)):0,miss:Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}}
+function rdFinish(){if(!RD)return;rdStop();const S=rdStats(),A=$('#rdAfter');A.textContent='';A.appendChild(sec('📊 Seu desempenho'));
+ if(!S.read.length){A.appendChild(el('p','note','Você ainda não leu nenhuma frase em voz alta. Clique em 🎤 para começar.'));return}
+ A.appendChild(el('div','note',`Frases lidas: ${S.read.length} de ${RD.sents.length} · Precisão: ${S.acc}% · Ritmo: ${S.wpm?S.wpm+' palavras por minuto':'—'} (conta só o tempo em que você está lendo, sem as pausas).`));
+ if(S.miss.length){A.appendChild(el('div','note','Palavras para treinar:'));const r=el('div','row');S.miss.slice(0,12).forEach(w=>{const b=el('button','chip','🔊 '+w);b.onclick=()=>say(w);const a=el('button','chip','➕');a.onclick=()=>{saveWord(w,'',{tag:'história',ex:(RD.res.filter(Boolean).find(x=>x.text.toLowerCase().includes(w))||{text:''}).text});a.textContent='✓'};r.append(b,a)});A.appendChild(r)}
+ const row=el('div','row');row.style.marginTop='10px';const B=(l,f,c)=>{const b=el('button','btn '+(c||''),l);b.onclick=f;row.appendChild(b)};
+ B('🧠 Avaliação da IA (com voz)',rdAI);B('📝 Perguntas sobre a história',rdQuiz,'ghost');B('📚 Vocabulário da história',rdVocab,'ghost');B('🎙️ Conversar sobre a história',rdTalk,'ghost');B('📖 Outra história',()=>{rdStop();RD=null;$('#rdView').classList.add('hide');rdSetup()},'ghost');A.appendChild(row);
+ const o=el('div','');o.id='rdAiOut';o.style.cssText='margin-top:10px;white-space:pre-wrap';A.appendChild(o);const q=el('div','');q.id='rdQz';A.appendChild(q);const v=el('div','');v.id='rdVc';A.appendChild(v);
+ store.set('rdcur',null);RD.logId=logHist('lei',RD.story.title,`${S.acc}% de precisão · ${S.wpm?S.wpm+' palavras/min':'sem ritmo'} · ${S.read.length}/${RD.sents.length} frases`,{story:RD.story,acc:S.acc,wpm:S.wpm,miss:S.miss.slice(0,12),resumo:`Precisão ${S.acc}%, ritmo ${S.wpm||'—'} palavras por minuto.`},'lei:'+RD.story.id+':'+today());
+ if(!RD.aiDone)rdAI()}
+async function rdAI(){const o=$('#rdAiOut');if(!sample){return}const S=rdStats();o.textContent='🧠 Analisando a sua leitura…';
+ const data={titulo:RD.story.title,nivel:RD.story.lv,precisaoPct:S.acc,palavrasPorMinuto:S.wpm,frases:S.R.map(r=>({alvo:r.text,ouvido:r.heard,faltaram:r.miss,pulada:r.skip}))};
+ try{const r=await sample.json(`Você é professor de inglês e avalia a leitura em voz alta de um aluno brasileiro. Dados: ${JSON.stringify(data)}. A transcrição "ouvido" vem de reconhecimento automático e pode ter erros, então seja tolerante. Responda SOMENTE JSON: {"resumo":"2 a 3 frases em português avaliando precisão, fluência e ritmo","fala_ingles":"2 a 3 frases curtas, simples e encorajadoras, em inglês, para eu falar em voz alta com o aluno","fortes":["ponto forte"],"melhorar":["ponto a melhorar"],"palavras":[{"w":"palavra","dica":"dica de pronúncia em português, com sons parecidos"}],"proximo":"sugestão curta em português"}`,{cache:false});
+  RD.aiDone=true;o.textContent='';o.appendChild(el('b','','🧠 Avaliação da IA'));o.appendChild(el('p','',r.resumo||''));if((r.fortes||[]).length)o.appendChild(el('div','note','Pontos fortes: '+r.fortes.join('; ')));if((r.melhorar||[]).length)o.appendChild(el('div','note','Melhorar: '+r.melhorar.join('; ')));
+  (r.palavras||[]).forEach(p=>{const d=el('div','',p.w+' — '+(p.dica||''));d.style.margin='4px 0';const b=el('button','chip','🔊');b.style.marginLeft='6px';b.onclick=()=>say(p.w);d.appendChild(b);o.appendChild(d)});if(r.proximo)o.appendChild(el('p','note','Próximo passo: '+r.proximo));
+  if(r.fala_ingles){const f=el('div','card');f.style.cssText='margin:8px 0;padding:10px';f.appendChild(el('b','','🔊 A IA fala com você'));f.appendChild(el('div','',r.fala_ingles));const b=el('button','chip','🔊 Ouvir de novo');b.onclick=()=>say(r.fala_ingles);f.appendChild(b);o.appendChild(f);setTimeout(()=>say(r.fala_ingles),400)}}
+ catch(e){o.textContent=((e&&e.message)||'Erro ao avaliar.')+' ';const b=el('button','chip','Tentar de novo');b.onclick=rdAI;o.appendChild(b)}}
+function rdQuiz(){const q=$('#rdQz');q.textContent='';const Q=RD.story.qs||[];if(!Q.length){q.appendChild(el('p','note','Esta história não tem perguntas.'));return}q.appendChild(sec('📝 Perguntas sobre a história'));let sc=0,n=0;
+ Q.forEach((x,qi)=>{const d=el('div','q');d.appendChild(el('b','',(qi+1)+'. '+x.q));const ex=el('div','note','');const ops=shuf(x.o.map((t,k)=>({t,ok:k===x.a})));
+  ops.forEach(o=>{const b=el('button','opt',o.t);b.onclick=()=>{d.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if(ops.find(u=>u.t===z.textContent).ok)z.classList.add('ok')});if(!o.ok)b.classList.add('bad');else sc++;n++;ex.textContent=x.e||'';track(o.ok?'right':'wrong',o.ok?undefined:x.q.slice(0,40));if(n===Q.length){q.appendChild(el('p','',`Resultado: ${sc}/${Q.length} ${sc===Q.length?'🎉':'💪'}`))}};d.appendChild(b)});d.appendChild(ex);q.appendChild(d)})}
+function rdVocab(){const v=$('#rdVc');v.textContent='';const V=RD.story.vocab||[];if(!V.length){v.appendChild(el('p','note','Esta história não tem lista de vocabulário.'));return}v.appendChild(sec('📚 Vocabulário da história'));
+ V.forEach(x=>{const d=el('div','',x.w+' = '+(x.m||''));d.style.margin='6px 0';const s=el('button','chip','🔊');s.style.marginLeft='6px';s.onclick=()=>say(x.w);const a=el('button','chip','➕ flashcard');a.style.marginLeft='4px';a.onclick=()=>{saveWord(x.w,x.m||'',{ex:x.ex||'',tag:'história'});a.textContent='✓'};d.append(s,a);if(x.ex)d.appendChild(el('div','note',x.ex));v.appendChild(d)});
+ const all=el('button','btn ghost','➕ Salvar todas no flashcards');all.onclick=()=>{V.forEach(x=>saveWord(x.w,x.m||'',{ex:x.ex||'',tag:'história'}));all.textContent='Salvas ✓'};v.appendChild(all)}
+function rdTalk(){const s=$('#vSc');[...s.options].filter(o=>o.dataset.story).forEach(o=>o.remove());const o=new Option('📖 Sobre a história que li','conversa sobre uma história que o aluno acabou de ler em voz alta, chamada «'+RD.story.title+'». Texto: '+RD.story.paras.join(' ').slice(0,1100)+' Faça perguntas simples sobre a trama, os personagens e a opinião do aluno, e elogie quando ele usar palavras da história');o.dataset.story='1';s.add(o);s.value=o.value;vzPane('chat');$('#vGo').click()}
+$('#rdGenGo').onclick=rdGen;$('#rdBack').onclick=()=>{rdStop();RD=null;$('#rdView').classList.add('hide');rdSetup()};
+HT.lei=['📖','Leituras'];
+// ===== diagnostico do navegador (v1.4.1) =====
+function srHint(){const ua=navigator.userAgent;
+ if(/EdgA|EdgiOS/.test(ua))return 'O Edge do celular não libera o reconhecimento de voz para este tipo de app. Para usar o microfone, abra o app no Chrome (Android) ou no Safari (iPhone).';
+ if(/Firefox/.test(ua))return 'O Firefox não tem reconhecimento de voz para sites. Use o Chrome ou o Edge no computador.';
+ if(/iPhone|iPad/.test(ua))return 'No iPhone, o microfone do app funciona melhor no Safari. Em outros navegadores o reconhecimento de voz pode não funcionar.';
+ return 'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Edge no computador, ou o Chrome no Android.'}
+function dgBrowser(){const ua=navigator.userAgent;const so=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iPhone/iPad':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'?';
+ const nav=/EdgA\/([\d.]+)/.exec(ua)?['Edge (Android)',RegExp.$1]:/EdgiOS\/([\d.]+)/.exec(ua)?['Edge (iPhone)',RegExp.$1]:/Edg\/([\d.]+)/.exec(ua)?['Edge',RegExp.$1]:/CriOS\/([\d.]+)/.exec(ua)?['Chrome (iPhone)',RegExp.$1]:/Chrome\/([\d.]+)/.exec(ua)?['Chrome',RegExp.$1]:/Firefox\/([\d.]+)/.exec(ua)?['Firefox',RegExp.$1]:/Version\/([\d.]+).*Safari/.exec(ua)?['Safari',RegExp.$1]:['?',''];return{so,nav:nav[0],ver:nav[1]}}
+async function dgRun(){const o=$('#dgOut');o.textContent='Verificando…';const B=dgBrowser(),R=[];const add=(st,n,v,h)=>R.push({st,n,v,h});
+ add('i','Navegador',B.nav+' '+B.ver.split('.')[0]+' · '+B.so);
+ add(matchMedia('(display-mode: standalone)').matches?'ok':'i','Aberto como aplicativo instalado',matchMedia('(display-mode: standalone)').matches?'sim':'não (aberto no navegador)');
+ add(location.protocol==='https:'||location.hostname==='localhost'?'ok':'bad','Endereço seguro (https)',location.protocol+'//'+location.host,'Sem https, o microfone e a instalação não funcionam.');
+ let sw='não suportado';try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();sw=r?'registrado':'ainda não registrado'}}catch(e){sw='erro'}
+ add(sw==='registrado'?'ok':'warn','Service worker (instalação)',sw,sw==='registrado'?'':'Recarregue a página uma vez e espere alguns segundos. A instalação só é oferecida depois disso.');
+ add(pwaEv?'ok':'warn','Instalação oferecida pelo navegador',pwaEv?'sim (use o botão “Instalar como aplicativo”)':'o navegador não ofereceu agora','No Chrome do Android: menu ⋮ → Instalar app. No Edge do Android: menu ⋯ → Adicionar ao telefone. No iPhone: Safari → Compartilhar → Adicionar à Tela de Início.');
+ let ls='ok';try{localStorage.setItem('dg','1');localStorage.removeItem('dg')}catch(e){ls='bloqueado'}add(ls==='ok'?'ok':'bad','Armazenamento do app',ls==='ok'?'funciona':'bloqueado','Sem ele, conversas e progresso não são salvos. Verifique se a navegação privada ou o bloqueio de dados do site estão ativos.');
+ let pe='?';try{pe=navigator.storage&&navigator.storage.persisted?(await navigator.storage.persisted()?'sim':'não'):'sem suporte'}catch(e){}add('i','Armazenamento protegido contra limpeza',pe);
+ const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);add(sr?'ok':'bad','Reconhecimento de voz (microfone do app)',sr?'disponível':'indisponível',sr?'':srHint());
+ let mic='sem suporte';try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){mic='disponível';if(navigator.permissions&&navigator.permissions.query){const q=await navigator.permissions.query({name:'microphone'});mic+=' · permissão: '+q.state}}}catch(e){}
+ add(/disponível/.test(mic)?(/denied/.test(mic)?'bad':'ok'):'bad','Acesso ao microfone',mic,/denied/.test(mic)?'Libere o microfone nas permissões do site (ícone de cadeado ao lado do endereço).':'');
+ let v=[];try{v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){}add(v.length?'ok':'warn','Vozes em inglês',v.length+' encontrada(s)'+(v.some(x=>vScore(x)>=40)?' · inclui vozes naturais':''),v.length?'':'Sem vozes em inglês, o app não consegue falar. Instale uma voz em inglês nas configurações do sistema.');
+ const cm=!!(window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in srgb, red 50%, blue)'));add(cm?'ok':'warn','Cores modernas (color-mix)',cm?'sim':'não','Atualize o navegador para ver as cores corretas.');
+ add(navigator.clipboard?'ok':'warn','Copiar para a área de transferência',navigator.clipboard?'sim':'não');
+ const ic={ok:'✅',warn:'⚠️',bad:'❌',i:'ℹ️'};o.textContent='';let txt='';
+ R.forEach(r=>{const d=el('div','');d.style.margin='6px 0';d.appendChild(el('b','',ic[r.st]+' '+r.n+': '));d.appendChild(document.createTextNode(r.v));if(r.h&&r.st!=='ok'&&r.st!=='i')d.appendChild(el('div','note',r.h));o.appendChild(d);txt+=ic[r.st]+' '+r.n+': '+r.v+'\n'});
+ const c=el('button','chip','📋 Copiar este diagnóstico');c.onclick=async()=>{try{await navigator.clipboard.writeText('Sturand The English v'+APP_VERSION+'\n'+txt);c.textContent='Copiado ✓'}catch(e){c.textContent='Não consegui copiar'}};o.appendChild(c)}
+$('#dgOpen').onclick=dgRun;
 </script>
+
+
 
 
 
