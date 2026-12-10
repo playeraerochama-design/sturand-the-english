@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#2f5bea">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -86,6 +86,50 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
 .ln.now{background:var(--acc2);border-radius:8px}.ln .ts{cursor:pointer;color:var(--acc);font-size:.78rem;margin-right:6px;border:0;background:none;padding:0}#lpBox iframe{width:100%;height:100%;border:0}
 #chatTab{--mc:var(--acc)}#chatTab .msg.ai{border-left:4px solid var(--mc)}#send{background:var(--mc);color:#fff}#modeHead{border-left:6px solid var(--mc);margin:8px 0;padding:10px 12px}#modeGrid .chip.on{border-color:var(--mc);color:var(--mc);font-weight:600}
 .sent.now{background:var(--acc2);border-radius:6px}.w.rd-ok{color:var(--ok);font-weight:700}.w.rd-miss{color:var(--bad);text-decoration:underline wavy}
+/* ===== responsividade (v1.6.0) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+img,video,svg,canvas{max-width:100%}
+select,input,textarea{min-width:0;max-width:100%}
+.msg,.card,.note,#vLog,pre,.q,.opt{overflow-wrap:anywhere}
+.wrap{min-height:100vh;min-height:100dvh}
+.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;scroll-snap-align:center}
+.tabbar{display:flex;align-items:center;gap:6px;margin-bottom:12px}.tabbar .tabs{flex:1;min-width:0;margin-bottom:0}#tabMenuBtn{flex:0 0 auto}
+#tabMenu{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#tabMenu .sheet{background:var(--card);width:100%;max-width:720px;max-height:80vh;max-height:80dvh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#tabMenu .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+#tabMenu .grid button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;border-radius:12px;font:inherit;text-align:left;cursor:pointer}
+#tabMenu .grid button.on{background:var(--acc);color:var(--accink,#fff);border-color:var(--acc)}
+@media (min-width:1280px){.wrap{max-width:1180px}}
+@media (max-width:760px){
+ .wrap{padding:10px 10px 24px}
+ h1{font-size:1.15rem}.sub{font-size:.8rem;margin:0 0 8px}
+ .stats.card{display:none}.sub{display:none}
+ .tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:var(--bg);margin:0 -10px 8px;padding:6px 10px}
+ .tab{padding:9px 13px}
+ .card{border-radius:12px}
+ #chatTab,#voiceTab,#quizTab,#lvlTab,#wordTab,#lyrTab,#vidTab,#vocabTab,#exTab,#chalTab,#histTab,#errTab,#progTab,#cfgTab,#planTab{padding:10px}
+ #modeGrid,#modeSug,#topics,#vcTabs,#lvHead{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+ #modeGrid::-webkit-scrollbar,#modeSug::-webkit-scrollbar,#topics::-webkit-scrollbar,#vcTabs::-webkit-scrollbar,#lvHead::-webkit-scrollbar{display:none}
+ #modeGrid .chip,#modeSug .chip,#topics .chip,#vcTabs .chip,#lvHead .chip{flex:0 0 auto;white-space:nowrap}
+ #modeHead{padding:8px 10px;margin:6px 0}#modeHead .note{display:none}
+ #chat{max-height:46vh;max-height:46dvh;min-height:200px}
+ .msg{max-width:94%}
+ .compose .btn{white-space:nowrap;flex:0 0 auto;padding:10px 14px}.compose textarea{flex:1;min-width:0}
+ .compose{position:sticky;bottom:0;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:20;border-top:1px solid var(--line)}
+ .lyr>div{max-height:none}.lyr>div:first-child{max-height:52vh;max-height:52dvh}
+ #termsBox,#fbBox{align-items:flex-end!important;padding:0!important}
+ #termsBox>.card,#fbBox>.card{border-radius:18px 18px 0 0;max-height:88vh;max-height:88dvh}
+ #ytBox{max-width:100%!important}
+ .row{gap:6px}
+}
+@media (pointer:coarse){
+ input,select,textarea{font-size:16px}
+ .btn,.tab{min-height:44px}.chip{padding:8px 12px}.opt{padding:13px 12px}
+ button,.chip,.tab,.opt{-webkit-tap-highlight-color:transparent}
+}
+@media (max-height:520px) and (orientation:landscape){.tabbar{position:static}#chat{max-height:62vh}}
 </style>
 </head>
 <body>
@@ -99,6 +143,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <div class="stat"><b id="sQuiz">0</b><span>acertos no quiz</span></div>
   </div>
 
+  <div class="tabbar"><button class="tab" id="tabMenuBtn" title="Todas as abas" aria-label="Todas as abas">☰</button>
   <div class="tabs" id="tabs">
     <button class="tab on" data-t="chat">💬 Professor</button>
     <button class="tab" data-t="voice">🎙️ Voz</button>
@@ -109,12 +154,13 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <button class="tab" data-t="vid">🎬 Vídeo</button>
     <button class="tab" data-t="vocab">🗂️ Flashcards</button>
     <button class="tab" data-t="ex">✍️ Exercícios</button>
+    <button class="tab" data-t="chal">🏆 Desafio</button>
     <button class="tab" data-t="hist">🕘 Histórico</button>
     <button class="tab" data-t="err">📒 Meus erros</button>
     <button class="tab" data-t="prog">📊 Progresso</button>
     <button class="tab" data-t="cfg">⚙️ Configurações</button>
     <button class="tab" data-t="plan">🗺️ Plano</button>
-  </div>
+  </div></div>
 
   <section id="chatTab" class="card">
     <div class="row">
@@ -137,6 +183,8 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
     <p class="note" id="modeTip"></p>
     <p class="note err" id="chatErr"></p><p class="note"><a href="#" id="chgKey">Trocar chave</a> · <a href="#" id="chgModel">Trocar modelo</a></p>
   </section>
+
+  <section id="chalTab" class="card hide"><div id="chBox"></div></section>
 
   <section id="histTab" class="card hide"><div id="hsBox"></div></section>
 
@@ -369,6 +417,7 @@ body.hide-intj .w.p-intj,body.hide-intj .hl.p-intj{background:none;border-bottom
   <p class="note" id="fbOk"></p>
  </div>
 </div>
+<div id="tabMenu" class="hide"><div class="sheet"><div class="row" style="justify-content:space-between"><b>Todas as abas</b><button class="chip" id="tabMenuX">✕ Fechar</button></div><div class="grid" id="tabMenuGrid"></div></div></div>
 <script>
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -415,7 +464,7 @@ $('#chgKey').onclick=e=>{e.preventDefault();store.set('gkey','');getKey()};
 $('#chgModel').onclick=e=>{e.preventDefault();const m=prompt('Nome do modelo Gemini (padrao: gemini-flash-latest):',store.get('gmodel','gemini-flash-latest'));if(m)store.set('gmodel',m.trim())};
 // tabs
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===e.target));
- ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','hist','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='hist')hsRender();if(t==='lvl')lvOpen();if(t==='ex')exInit();if(t!=='voice'){vStop();rdStop()}if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
+ ['chat','voice','lvl','quiz','word','lyr','vid','vocab','ex','chal','hist','err','prog','cfg','plan'].forEach(n=>$('#'+n+'Tab').classList.toggle('hide',n!==t));if(t==='vocab')fcRender();if(t==='prog')renderProg();if(t==='err')errRender();if(t==='hist')hsRender();if(t==='chal')chRender();if(t==='lvl')lvOpen();if(t==='ex')exInit();if(t!=='voice'){vStop();rdStop()}if(t!=='vid')try{vP().pause()}catch(x){}if(t!=='lyr')try{lp&&lp.p&&lp.p.pauseVideo()}catch(x){}};
 
 // system prompt
 
@@ -1226,8 +1275,8 @@ $('#vcTest').onclick=()=>say('Hi! I am your English coach. How was your day? Tha
 try{speechSynthesis.onvoiceschanged=vcRender}catch(e){}
 vcRender();
 // ===== versao do aplicativo =====
-const APP_VERSION='1.4.1',APP_DATE='30/11/2026';
-const CHANGELOG=[{v:'1.4.1',d:'30/11/2026',n:['Diagnóstico do navegador em Configurações: mostra o que funciona e o que não funciona no navegador atual (microfone, voz, instalação) e o que fazer','Avisos de microfone específicos para cada navegador (Edge do celular, Firefox, iPhone)']},{v:'1.4.0',d:'30/11/2026',n:['Aba Voz: nova Leitura graduada com histórias prontas e histórias novas geradas pela IA no seu nível','Leia em voz alta com o microfone: o app acompanha a sua voz, marca as palavras certas e erradas e a IA avalia o seu desempenho e fala com você','Ritmo livre: pause, descanse, repita ou pule frases; o seu lugar fica guardado','Perguntas, vocabulário com flashcards e conversa por voz sobre a história']},{v:'1.3.0',d:'30/11/2026',n:['Aba Meu nível ampliada: medidor de evolução baseado no uso (nível estimado, progresso até o próximo, ritmo e previsão)','Pilares de estudo, índice de evolução e ponto mais fraco com atalho para treinar','Nova visão Evolução e uso: gráfico do nível ao longo do tempo, horas por semana, resumo de uso e testes feitos']},{v:'1.2.0',d:'29/11/2026',n:['Exercícios agora explicam cada questão (regra, por que a resposta certa serve e por que as outras não) e têm botão para explicar melhor com IA','Nova aba Histórico: exercícios, quizzes, testes de nível, dissecações, conversas, conversas por voz, letras e vídeos para revisitar e refazer']},{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
+const APP_VERSION='1.6.0',APP_DATE='03/12/2026';
+const CHANGELOG=[{v:'1.6.0',d:'03/12/2026',n:['Responsividade: layout ajustado para celular, tablet e telas grandes','Barra de abas fixa no topo, com o botão ☰ que abre todas as abas','No celular: modos em uma linha rolável, caixa de mensagem fixa embaixo, janelas em folha inferior e alvos de toque maiores']},{v:'1.5.0',d:'03/12/2026',n:['Nova aba Desafio da semana: tema, metas medidas automaticamente pelo app, palavras e frases da semana, atividades sugeridas e desafios anteriores','O professor atualiza tudo editando um arquivo simples (desafio.txt), com um criador que gera o texto e um conferidor de erros']},{v:'1.4.1',d:'30/11/2026',n:['Diagnóstico do navegador em Configurações: mostra o que funciona e o que não funciona no navegador atual (microfone, voz, instalação) e o que fazer','Avisos de microfone específicos para cada navegador (Edge do celular, Firefox, iPhone)']},{v:'1.4.0',d:'30/11/2026',n:['Aba Voz: nova Leitura graduada com histórias prontas e histórias novas geradas pela IA no seu nível','Leia em voz alta com o microfone: o app acompanha a sua voz, marca as palavras certas e erradas e a IA avalia o seu desempenho e fala com você','Ritmo livre: pause, descanse, repita ou pule frases; o seu lugar fica guardado','Perguntas, vocabulário com flashcards e conversa por voz sobre a história']},{v:'1.3.0',d:'30/11/2026',n:['Aba Meu nível ampliada: medidor de evolução baseado no uso (nível estimado, progresso até o próximo, ritmo e previsão)','Pilares de estudo, índice de evolução e ponto mais fraco com atalho para treinar','Nova visão Evolução e uso: gráfico do nível ao longo do tempo, horas por semana, resumo de uso e testes feitos']},{v:'1.2.0',d:'29/11/2026',n:['Exercícios agora explicam cada questão (regra, por que a resposta certa serve e por que as outras não) e têm botão para explicar melhor com IA','Nova aba Histórico: exercícios, quizzes, testes de nível, dissecações, conversas, conversas por voz, letras e vídeos para revisitar e refazer']},{v:'1.1.0',d:'29/11/2026',n:['Diário de erros: os erros corrigidos pelo professor (❌ → ✅) são guardados, viram flashcards e podem ser analisados pela IA','Limites do Google mais amigáveis: contagem regressiva, nova tentativa automática e contador de pedidos do dia','Botão de feedback com informações técnicas prontas para enviar']},{v:'1.0.0',d:'28/11/2026',n:['Termos de uso e política de privacidade no primeiro acesso','Cada modo do Professor com chat, ajustes e interface próprios','Microfone que espera mais pela sua fala (Voz, chat e Pronúncia)','Aba Meu nível: teste adaptativo de A1 a C1, com escrita e fala avaliadas por IA','Voz do professor: escolha de voz, velocidade, tom e entonação expressiva','Transcrição por IA de vídeos e músicas do YouTube desligada por padrão','Número de versão e verificação de atualização']}];
 function verRender(){$('#verInfo').textContent='Sturand The English · versão '+APP_VERSION+' ('+APP_DATE+')';const f=$('#verFoot');if(f)f.textContent=' · v'+APP_VERSION;
  const L=$('#verLog');L.textContent='';CHANGELOG.forEach(c=>{L.appendChild(el('b','','Versão '+c.v+' · '+c.d));const u=document.createElement('ul');c.n.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.appendChild(li)});L.appendChild(u)})}
 const verCmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
@@ -1523,7 +1572,95 @@ async function dgRun(){const o=$('#dgOut');o.textContent='Verificando…';const 
  R.forEach(r=>{const d=el('div','');d.style.margin='6px 0';d.appendChild(el('b','',ic[r.st]+' '+r.n+': '));d.appendChild(document.createTextNode(r.v));if(r.h&&r.st!=='ok'&&r.st!=='i')d.appendChild(el('div','note',r.h));o.appendChild(d);txt+=ic[r.st]+' '+r.n+': '+r.v+'\n'});
  const c=el('button','chip','📋 Copiar este diagnóstico');c.onclick=async()=>{try{await navigator.clipboard.writeText('Sturand The English v'+APP_VERSION+'\n'+txt);c.textContent='Copiado ✓'}catch(e){c.textContent='Não consegui copiar'}};o.appendChild(c)}
 $('#dgOpen').onclick=dgRun;
+// ===== desafio da semana (v1.5.0) =====
+const CHM={
+ minutos:{d:n=>`Estudar ${n} minutos no app`,f:(D)=>Math.round(D.reduce((t,x)=>t+(x.s||0),0)/60)},
+ dias:{d:n=>`Estudar em ${n} dias diferentes`,f:D=>D.filter(x=>(x.a||0)>0).length},
+ mensagens:{d:n=>`Trocar ${n} mensagens com o professor`,f:D=>D.reduce((t,x)=>t+(x.msg||0),0)},
+ voz:{d:n=>`Fazer ${n} falas por voz`,f:D=>D.reduce((t,x)=>t+(x.voice||0),0)},
+ acertos:{d:n=>`Acertar ${n} respostas em quizzes e exercícios`,f:D=>D.reduce((t,x)=>t+(x.right||0),0)},
+ respostas:{d:n=>`Responder ${n} questões`,f:D=>D.reduce((t,x)=>t+(x.right||0)+(x.wrong||0),0)},
+ dissecacoes:{d:n=>`Dissecar ${n} palavras`,f:D=>D.reduce((t,x)=>t+(x.dissect||0),0)},
+ palavras:{d:n=>`Salvar ${n} palavras nos flashcards`,f:D=>D.reduce((t,x)=>t+(x.word||0),0)},
+ historias:{d:n=>`Ler ${n} história(s) em voz alta`,h:'lei'},letras:{d:n=>`Estudar ${n} letra(s) de música`,h:'lyr'},videos:{d:n=>`Estudar ${n} vídeo(s)`,h:'vid'},
+ quiz:{d:n=>`Fazer ${n} quiz(zes)`,h:'quiz'},exercicios:{d:n=>`Fazer ${n} conjunto(s) de exercícios`,h:'ex'},teste:{d:n=>`Fazer o teste de nível`,h:'lvl'}};
+const chType=t=>t==='manual'||!!CHM[t]||(/^modo:/.test(t)&&!!MD[t.slice(5)]);
+const chDesc=(t,n)=>t==='manual'?'Tarefa para marcar quando concluir':CHM[t]?CHM[t].d(n):'Fazer '+n+' trocas no modo '+MD[t.slice(5)].n;
+function chDate(v){let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(m)return v;m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+function chParse(t){const warn=[],blocks=[],norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+ String(t).replace(/\r/g,'').split(/^\s*---+\s*$/m).forEach((p,pi)=>{const b={tema:'',ini:'',fim:'',video:'',msg:'',metas:[],pal:[],fr:[],at:[]};let any=false,n=pi+1;
+  p.split('\n').forEach(ln=>{const l=ln.trim();if(!l||l[0]==='#')return;const i=l.indexOf(':');if(i<1){warn.push('Desafio '+n+': linha sem “CHAVE:” → '+l.slice(0,40));return}
+   const k=norm(l.slice(0,i)),v=l.slice(i+1).trim();any=true;
+   if(k==='TEMA')b.tema=v;else if(k==='INICIO')b.ini=chDate(v);else if(k==='FIM')b.fim=chDate(v);else if(k==='VIDEO')b.video=v;else if(k==='MENSAGEM')b.msg=b.msg?b.msg+' '+v:v;
+   else if(k==='META'){const q=v.split('|').map(x=>x.trim()),tp=(q[0]||'').toLowerCase(),al=parseInt(q[1],10);if(!chType(tp))warn.push('Desafio '+n+': tipo de meta desconhecido “'+q[0]+'”');else if(!(al>0))warn.push('Desafio '+n+': a meta “'+q[0]+'” precisa de um número maior que zero');else b.metas.push({tp,al,desc:q[2]||''})}
+   else if(k==='PALAVRA'){const q=v.split('|').map(x=>x.trim());if(q[0])b.pal.push({w:q[0],m:q[1]||'',ex:q[2]||''})}
+   else if(k==='FRASE'){if(v)b.fr.push(v)}
+   else if(k==='ATIVIDADE'){const q=v.split('|').map(x=>x.trim());if(MD[q[0]]&&q[1])b.at.push({modo:q[0],msg:q.slice(1).join(' | ')});else warn.push('Desafio '+n+': ATIVIDADE precisa de “modo | mensagem” com um modo válido')}
+   else warn.push('Desafio '+n+': chave desconhecida “'+l.slice(0,i)+'”')});
+  if(!any)return;if(!b.tema)warn.push('Desafio '+n+': falta o TEMA');if(!b.ini||!b.fim)warn.push('Desafio '+n+': faltam INICIO e/ou FIM (formato AAAA-MM-DD)');else if(b.fim<b.ini)warn.push('Desafio '+n+': o FIM é antes do INICIO');
+  if(b.tema&&b.ini&&b.fim){b.id=b.ini+'|'+hHash(b.tema);blocks.push(b)}});
+ blocks.sort((a,c)=>c.ini.localeCompare(a.ini));return{blocks,warn}}
+let CH={blocks:[],warn:[],err:'',loaded:false};
+async function chLoad(){try{const r=await fetch('desafio.txt?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'arquivo desafio.txt não encontrado':'erro '+r.status);const P=chParse(await r.text());CH.blocks=P.blocks;CH.warn=P.warn;CH.err=''}catch(e){CH.err=(e&&e.message)||'sem conexão';CH.blocks=[]}CH.loaded=true;chBadge()}
+function chCurrent(){const t=today(),B=CH.blocks;if(!B.length)return null;return B.find(b=>b.ini<=t)||B[B.length-1]}
+function chBadge(){const t=document.querySelector('[data-t=chal]');if(!t)return;const c=chCurrent(),n=c&&c.fim>=today()&&store.get('chSeen','')!==c.id;t.textContent='🏆 Desafio'+(n?' 🔴':'')}
+function chDays(a,b){const o=[],d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');while(d<=e&&o.length<400){o.push(fmt(d));d.setDate(d.getDate()+1)}return o}
+function chMetric(tp,b){const p=getProg(),D=chDays(b.ini,b.fim).map(k=>p.days[k]||{});
+ if(/^modo:/.test(tp)){const m=tp.slice(5);return D.reduce((t,x)=>t+((x.m&&x.m[m])||0),0)}const d=CHM[tp];
+ if(d&&d.f)return d.f(D);if(d&&d.h)return store.get('hist',[]).filter(e=>e.type===d.h&&(k=>k>=b.ini&&k<=b.fim)(fmt(new Date(e.t)))).length;return 0}
+function chGoals(b){const man=store.get('chmanual',{})[b.id]||{};return b.metas.map((g,i)=>{const cur=g.tp==='manual'?(man[i]?g.al:0):chMetric(g.tp,b);return{...g,i,cur:Math.min(cur,g.al),done:cur>=g.al,text:g.desc||chDesc(g.tp,g.al)}})}
+const chPct=b=>{const G=chGoals(b);return G.length?Math.round(100*G.reduce((t,g)=>t+g.cur/g.al,0)/G.length):0};
+function chSpeak(phrase,out){const tok=(phrase.match(/[A-Za-z\u00C0-\u017F]+(?:['’][A-Za-z]+)*/g)||[]);out.textContent='🎤 Fale a frase agora…';
+ listenSlow(null,txt=>{const al=rdAlign(tok,String(txt||'').split(/\s+/).filter(Boolean),0,new Array(tok.length).fill(0));out.textContent='';if(!txt){out.textContent='Não consegui ouvir. Tente de novo.';return}const ok=al.st.filter(x=>x===1).length;
+  tok.forEach((w,k)=>{const s=el('span','',w+' ');s.style.cssText='font-weight:600;color:var(--'+(al.st[k]===1?'ok':'bad')+')';out.appendChild(s)});out.appendChild(el('div','note','Acerto: '+Math.round(100*ok/tok.length)+'% · você disse: “'+txt+'”'));track('voice')},er=>{out.textContent=er==='nosr'?srHint():er==='not-allowed'?'Microfone bloqueado. Permita o microfone no navegador.':''},6000)}
+function chFmtD(k){return new Date(k+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
+async function chRender(){const b=$('#chBox');b.textContent='';b.appendChild(el('h3','','🏆 Desafio da semana'));if(!CH.loaded)await chLoad();
+ if(CH.err||!CH.blocks.length){b.appendChild(el('p','note',CH.err?'Não consegui carregar o desafio ('+CH.err+'). Isso acontece quando o app está aberto direto do computador ou sem internet.':'Ainda não há desafio publicado. Volte depois do próximo vídeo!'));chCreator(b);return}
+ const c=chCurrent(),t=today();store.set('chSeen',c.id);chBadge();const G=chGoals(c),pct=chPct(c),done=G.length>0&&G.every(g=>g.done);
+ const st=t<c.ini?'Começa em '+Math.ceil((new Date(c.ini)-new Date(t))/864e5)+' dia(s)':t>c.fim?'Encerrado':'Faltam '+(Math.round((new Date(c.fim)-new Date(t))/864e5)+1)+' dia(s)';
+ const card=el('div','card');card.style.cssText='padding:14px;border-left:6px solid var(--acc)';card.appendChild(el('div','note',chFmtD(c.ini)+' a '+chFmtD(c.fim)+' · '+st));const tm=el('div','',c.tema);tm.style.cssText='font-size:1.4rem;font-weight:800;margin:4px 0';card.appendChild(tm);
+ if(c.msg)card.appendChild(el('p','',c.msg));
+ if(c.video){const r=el('div','row');const a=el('button','btn','🎬 Ver o vídeo no app');a.onclick=()=>{hsGo('vid');$('#ytUrl').value=c.video;$('#ytGo').click()};const y=el('button','btn ghost','▶ Abrir no YouTube');y.onclick=()=>window.open(c.video,'_blank','noopener');r.append(a,y);card.appendChild(r)}b.appendChild(card);
+ b.appendChild(sec('Suas metas ('+pct+'%)'));const ob=el('div','');ob.style.cssText='height:12px;border-radius:7px;background:var(--acc2);overflow:hidden;margin:4px 0 10px';const of=el('div','');of.style.cssText='height:100%;background:'+(done?'var(--ok)':'var(--acc)')+';width:'+pct+'%';ob.appendChild(of);b.appendChild(ob);
+ if(done){const d=el('div','card','🏅 Desafio concluído! Parabéns!');d.style.cssText='padding:10px;margin:8px 0;font-weight:700;color:var(--ok)';b.appendChild(d);const dn=store.get('chdone',[]);if(!dn.some(x=>x.id===c.id)){dn.push({id:c.id,tema:c.tema,t:Date.now()});store.set('chdone',dn)}}
+ G.forEach(g=>{const row=el('div','');row.style.margin='8px 0';const h=el('div','',(g.done?'✅ ':'⬜ ')+g.text);h.style.fontWeight='600';row.appendChild(h);
+  if(g.tp==='manual'){const ck=el('input','');ck.type='checkbox';ck.style.width='auto';ck.checked=g.done;const l=el('label','note');l.append(ck,' marcar como feito');ck.onchange=()=>{const m=store.get('chmanual',{});m[c.id]=m[c.id]||{};m[c.id][g.i]=ck.checked;store.set('chmanual',m);chRender()};row.appendChild(l)}
+  else{row.appendChild(el('div','note',g.cur+' de '+g.al));const o=el('div','');o.style.cssText='height:8px;border-radius:6px;background:var(--acc2);overflow:hidden';const f=el('div','');f.style.cssText='height:100%;background:'+(g.done?'var(--ok)':'var(--acc)')+';width:'+Math.round(100*g.cur/g.al)+'%';o.appendChild(f);row.appendChild(o)}b.appendChild(row)});
+ if(c.at.length){b.appendChild(sec('Atividades sugeridas'));const r=el('div','row');c.at.forEach(a=>{const x=el('button','btn ghost',MD[a.modo].i+' '+(a.msg.length>38?a.msg.slice(0,38)+'…':a.msg));x.onclick=()=>{hsGo('chat');modePick(a.modo);setTimeout(()=>ask(a.msg),400)};r.appendChild(x)});b.appendChild(r)}
+ if(c.pal.length){b.appendChild(sec('Palavras da semana'));c.pal.forEach(w=>{const d=el('div','',w.w+(w.m?' = '+w.m:''));d.style.margin='6px 0';const s=el('button','chip','🔊');s.style.marginLeft='6px';s.onclick=()=>say(w.w);const a=el('button','chip','➕ flashcard');a.style.marginLeft='4px';a.onclick=()=>{saveWord(w.w,w.m,{ex:w.ex,tag:'desafio'});a.textContent='✓'};d.append(s,a);if(w.ex)d.appendChild(el('div','note',w.ex));b.appendChild(d)});
+  const all=el('button','btn ghost','➕ Salvar todas no flashcards');all.onclick=()=>{c.pal.forEach(w=>saveWord(w.w,w.m,{ex:w.ex,tag:'desafio'}));all.textContent='Salvas ✓'};b.appendChild(all)}
+ if(c.fr.length){b.appendChild(sec('Frases para praticar'));c.fr.forEach(f=>{const d=el('div','card');d.style.cssText='margin:8px 0;padding:10px';d.appendChild(el('b','',f));const r=el('div','row');r.style.marginTop='6px';const out=el('div','');out.style.marginTop='6px';const h=el('button','chip','🔊 Ouvir');h.onclick=()=>say(f);const m=el('button','chip','🐢 Devagar');m.onclick=()=>say(f,.7);const k=el('button','chip','🎤 Falar');k.onclick=()=>chSpeak(f,out);r.append(h,m,k);d.append(r,out);b.appendChild(d)})}
+ const old=CH.blocks.filter(x=>x.id!==c.id);if(old.length){b.appendChild(sec('Desafios anteriores'));old.slice(0,12).forEach(x=>{const p=chPct(x);b.appendChild(el('div','note',(p>=100?'🏅 ':'')+chFmtD(x.ini)+' a '+chFmtD(x.fim)+' · '+x.tema+' · '+p+'% concluído'))})}
+ const dn=store.get('chdone',[]);if(dn.length)b.appendChild(el('div','note','🏆 Desafios concluídos por você: '+dn.length));
+ chCreator(b)}
+function chCreator(b){const d=el('details');d.style.marginTop='18px';d.appendChild(el('summary','note','🛠️ Sou o professor: criar o desafio da próxima semana'));const w=el('div','');w.style.marginTop='8px';d.appendChild(w);
+ const I=(ph,v)=>{const i=el('input','');i.placeholder=ph;if(v)i.value=v;i.style.margin='3px 0';return i},nm=new Date();nm.setDate(nm.getDate()+((8-nm.getDay())%7||7));const nf=new Date(nm);nf.setDate(nf.getDate()+6);
+ const tema=I('Tema (ex.: Pedindo comida em inglês)'),ini=I('Início'),fim=I('Fim'),vid=I('Link do vídeo da semana (YouTube)'),msg=el('textarea','');msg.rows=3;msg.placeholder='Mensagem para os alunos';ini.type='date';fim.type='date';ini.value=fmt(nm);fim.value=fmt(nf);
+ w.append(el('div','note','Preencha e clique em Gerar. O app monta o texto do arquivo desafio.txt.'),tema,el('div','note','Início e fim da semana'),ini,fim,vid,msg,el('div','note','Metas (o app mede sozinho o que o aluno fez)'));
+ const types=[['','— sem meta —'],...Object.keys(CHM).map(k=>[k,k+' (medido pelo app)']),...Object.keys(MD).map(k=>['modo:'+k,'modo:'+k+' (trocas no modo '+MD[k].n+')']),['manual','manual (o aluno marca)']];
+ const rows=[];for(let k=0;k<5;k++){const r=el('div','row'),s=el('select','');types.forEach(([v,t])=>s.add(new Option(t,v)));const n=I('Alvo');n.type='number';n.style.width='80px';const ds=I('Descrição (opcional)');ds.style.flex='1';r.append(s,n,ds);w.appendChild(r);rows.push([s,n,ds])}
+ const pal=el('textarea','');pal.rows=4;pal.placeholder='Palavras: uma por linha, no formato  palavra | tradução | exemplo';const fr=el('textarea','');fr.rows=3;fr.placeholder='Frases para praticar: uma por linha';
+ const at=[];for(let k=0;k<2;k++){const r=el('div','row'),s=el('select','');s.add(new Option('— sem atividade —',''));Object.keys(MD).forEach(m=>s.add(new Option(MD[m].i+' '+MD[m].n,m)));const m=I('Mensagem inicial para o professor de IA');m.style.flex='1';r.append(s,m);at.push([s,m]);w.appendChild(r)}
+ w.append(el('div','note','Palavras da semana'),pal,el('div','note','Frases para praticar'),fr);
+ const out=el('textarea','');out.rows=12;out.readOnly=true;out.style.marginTop='8px';const go=el('button','btn','Gerar texto do desafio'),cp=el('button','btn ghost','📋 Copiar'),row=el('div','row');row.append(go,cp);w.append(row,out);
+ go.onclick=()=>{const L=['TEMA: '+tema.value.trim(),'INICIO: '+ini.value,'FIM: '+fim.value];if(vid.value.trim())L.push('VIDEO: '+vid.value.trim());msg.value.trim().split('\n').filter(Boolean).forEach(x=>L.push('MENSAGEM: '+x.trim()));
+  rows.forEach(([s,n,ds])=>{if(s.value&&+n.value>0)L.push('META: '+s.value+' | '+(+n.value)+' | '+(ds.value.trim()||chDesc(s.value,+n.value)))});
+  pal.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('PALAVRA: '+x));fr.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('FRASE: '+x));at.forEach(([s,m])=>{if(s.value&&m.value.trim())L.push('ATIVIDADE: '+s.value+' | '+m.value.trim())});
+  out.value=L.join('\n')+'\n---\n';const P=chParse(out.value);if(P.warn.length)out.value+='\n# ATENÇÃO:\n'+P.warn.map(x=>'# '+x).join('\n')};
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(out.value);cp.textContent='Copiado ✓'}catch(e){out.select()}};
+ w.appendChild(el('div','note','Como publicar: no GitHub, abra o arquivo desafio.txt, clique no lápis (✏️), cole o texto no COMEÇO do arquivo (acima dos desafios antigos) e clique em Commit changes. Em 1 a 3 minutos os alunos veem o novo desafio.'));
+ const ck=el('textarea','');ck.rows=5;ck.placeholder='Quer conferir o arquivo inteiro? Cole aqui o conteúdo do desafio.txt e clique em Conferir.';const cb=el('button','btn ghost','Conferir arquivo'),co=el('div','note');cb.onclick=()=>{const P=chParse(ck.value);co.textContent=P.warn.length?'⚠️ '+P.warn.join(' · '):'✅ Tudo certo: '+P.blocks.length+' desafio(s) válido(s).'};w.append(ck,cb,co);b.appendChild(d)}
+chLoad();
+// ===== responsividade: menu de abas e rolagem (v1.6.0) =====
+(function(){const tabs=$('#tabs'),menu=$('#tabMenu');
+ const close=()=>menu.classList.add('hide');
+ $('#tabMenuBtn').onclick=()=>{const g=$('#tabMenuGrid');g.textContent='';document.querySelectorAll('#tabs .tab[data-t]').forEach(t=>{const b=document.createElement('button');b.textContent=t.textContent.replace(/\s*🔴/,'');if(t.classList.contains('on'))b.className='on';b.onclick=()=>{close();t.click()};g.appendChild(b)});menu.classList.remove('hide')};
+ menu.addEventListener('click',e=>{if(e.target===menu)close()});$('#tabMenuX').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ tabs.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tab[data-t]');if(!t)return;t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  if(matchMedia('(max-width:760px)').matches){const s=document.querySelector('section.card:not(.hide)');if(s){const top=s.getBoundingClientRect().top+scrollY-tabs.parentElement.offsetHeight-8;if(scrollY>top)scrollTo({top:Math.max(0,top)})}}})})();
 </script>
+
+
 
 
 
