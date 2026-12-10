@@ -1,0 +1,41 @@
+# ============================================================
+#  DESAFIO DA SEMANA - Sturand The English
+#  Edite este arquivo depois de cada vídeo. Linhas que começam com # são comentários.
+#  Cada desafio é um bloco. Separe os blocos com uma linha contendo só ---
+#  O desafio mais recente (cuja data de início já chegou) aparece no topo do app.
+#  Datas: AAAA-MM-DD (ex.: 2026-12-07) ou DD/MM/AAAA.
+#
+#  Chaves: TEMA, INICIO, FIM, VIDEO, MENSAGEM, META, PALAVRA, FRASE, ATIVIDADE
+#  META: tipo | alvo | descrição (a descrição é opcional)
+#     tipos medidos pelo app: minutos, dias, mensagens, voz, acertos, respostas,
+#     dissecacoes, palavras, historias, letras, videos, quiz, exercicios, teste,
+#     modo:talk, modo:role, modo:write, modo:pron ... (trocas em um modo do Professor)
+#     tipo manual: o aluno marca quando fizer (ex.: assistir ao vídeo)
+#  PALAVRA: palavra | tradução | exemplo
+#  FRASE: frase para o aluno ouvir e repetir
+#  ATIVIDADE: modo | mensagem inicial (cria um botão que abre o Professor)
+# ============================================================
+
+TEMA: Pedindo comida em inglês
+INICIO: 2026-11-30
+FIM: 2026-12-06
+VIDEO: https://www.youtube.com/watch?v=Cx5Evdhf7FI
+MENSAGEM: Nesta semana vamos treinar como pedir comida em um restaurante. Assista ao vídeo, converse com o professor de IA e use as frases e as palavras da semana. Você consegue!
+META: manual | 1 | Assistir ao vídeo da semana
+META: minutos | 60 | Estudar 60 minutos no app
+META: modo:role | 8 | Fazer 8 trocas no Role-play (cena do restaurante)
+META: palavras | 8 | Salvar as 8 palavras da semana nos flashcards
+META: historias | 1 | Ler uma história em voz alta na aba Voz
+PALAVRA: menu | cardápio | Can I see the menu, please?
+PALAVRA: order | pedir, fazer o pedido | I would like to order, please.
+PALAVRA: bill | conta | Could we have the bill, please?
+PALAVRA: waiter | garçom | The waiter is very friendly.
+PALAVRA: tip | gorjeta | Should I leave a tip?
+PALAVRA: starter | entrada | I will have a salad as a starter.
+PALAVRA: dessert | sobremesa | What do you have for dessert?
+PALAVRA: reservation | reserva | I have a reservation for two.
+FRASE: I would like a table for two, please.
+FRASE: Can I see the menu, please?
+FRASE: Could we have the bill, please?
+ATIVIDADE: role | Simule um restaurante comigo. Eu sou o cliente e quero pedir o jantar.
+---
